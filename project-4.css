@@ -1,0 +1,244 @@
+/* Project 4 controls and scaled specimen. Shared styles stay in styles.css. */
+body[data-project="4"] .controls legend {
+  padding-top: 1.4rem;
+}
+.restore-panel, .choices-download {
+  padding: 1.25rem;
+  margin-block: 1rem 1.5rem;
+  background: white;
+  border: 1px solid var(--line);
+}
+.restore-actions, .preview-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem;
+}
+.restore-panel p:empty {
+  display: none;
+}
+.restore-panel p {
+  margin-bottom: 0;
+}
+body[data-project="4"] button {
+  cursor: pointer;
+  padding: .55rem .8rem;
+  border: 1px solid #9caabc;
+  border-radius: 4px;
+  background: white;
+  color: var(--ink);
+}
+body[data-project="4"] button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+body[data-project="4"] .export-cards button, #download-choices, #import-design {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.endpoint-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.endpoint-fields section {
+  min-width: 0;
+  padding: .8rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.endpoint-fields h3 {
+  margin-top: 0;
+}
+.endpoint-fields label {
+  margin-top: .7rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+body[data-project="4"] table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+}
+body[data-project="4"] th, body[data-project="4"] td {
+  padding: .5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.seed-field {
+  margin-block: .8rem;
+}
+.palette-family {
+  margin-block: 1rem 1.5rem;
+}
+.palette-family h3 {
+  margin-bottom: .5rem;
+}
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+body[data-project="4"] .swatch {
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  border: 1px solid #9caabc;
+}
+.swatch-color {
+  display: block;
+  height: 2.4rem;
+  border-bottom: 1px solid #9caabc;
+}
+.swatch-label {
+  display: block;
+  padding: .35rem;
+  font: .7rem/1.6 ui-monospace, monospace;
+}
+.swatch-label strong {
+  display: block;
+}
+.role-group {
+  margin-block: 1rem;
+}
+.role-group summary, .merge-design summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: .6rem;
+}
+.role-field {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  gap: .5rem;
+  align-items: center;
+  margin-bottom: .7rem;
+}
+.role-field label {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.role-chip {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid #657384;
+}
+.role-field select {
+  font-size: .8rem;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-block: 1rem;
+}
+body[data-project="4"] input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--blue);
+}
+body[data-project="4"] input[type="range"] {
+  padding: .5rem 0;
+  border: 0;
+  accent-color: var(--blue);
+}
+.preview-buttons {
+  justify-content: space-between;
+  margin-block: .5rem 1rem;
+}
+#open-preview {
+  margin-block: .8rem;
+}
+body[data-project="4"] .preview-canvas {
+  min-height: 400px;
+  height: calc(100dvh - 22rem);
+  max-height: 1000px;
+  overflow: hidden;
+  position: relative;
+}
+body[data-project="4"] .preview-canvas iframe {
+  max-width: none;
+  height: 780px;
+  transform-origin: top left;
+}
+body[data-project="4"] .preview-sticky {
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: .2rem .4rem;
+}
+body[data-project="4"] .export-cards select {
+  margin-bottom: 1rem;
+}
+.merge-design {
+  margin-block: 1rem 2rem;
+}
+body[data-project="4"] .controls textarea {
+  margin-bottom: 1rem;
+}
+@media (max-width: 850px) {
+  body[data-project="4"] .preview-sticky {
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (max-width: 550px) {
+  .endpoint-fields {
+    grid-template-columns: 1fr;
+  } .restore-actions {
+    align-items: stretch;
+  }
+}
+body[data-project="4"] .preview-column,
+body[data-project="4"] .preview-sticky,
+body[data-project="4"] .preview-canvas {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  body[data-project="4"] .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Shade swatches fill the available width with 80px minimum columns. */
+.swatch-grid {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+.depth-preview-stage {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  padding: 45px;
+  margin-top: 1rem;
+  background: var(--paper);
+}
+#depth-preview {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  background: white;
+  color: var(--ink);
+  font-size: .85rem;
+}
+#spacing-values { display: block; overflow-x: auto; }
+#spacing-values > div { width: max-content; min-width: 100%; margin-block: .5rem; }
+#spacing-values .space-bar { flex: 0 0 auto; }
+
+.figma-downloads { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+body[data-project="4"] .figma-downloads button { margin-top: 0; }
+.additional-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; margin-block: 1rem; }
+.additional-color button { grid-column: 1 / -1; justify-self: start; }
+
+.border-fields:not([hidden]), .radius-fields {
+  display: grid;
+  gap: .8rem;
+  align-items: end;
+}
+.border-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.radius-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.border-fields > div, .radius-fields > div { min-width: 0; }
+.border-fields .role-field { margin-bottom: 0; gap: .35rem .5rem; }
+@media (max-width: 450px) {
+  .border-fields { grid-template-columns: 1fr; }
+}

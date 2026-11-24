@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      Project 4 Design System Form · MMP 240
+    </title>
+    <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="project-4.css?v=5">
+    <script src="fonts.js" defer>
+    </script>
+    <script src="vendor/js-yaml.js" defer></script>
+    <script src="project-4-markdown.js?v=2" defer></script>
+    <script src="project-4.js?v=11" defer></script>
+  </head>
+  <body data-project="4">
+    <a class="skip-link" href="#choices">
+      Skip to design choices
+    </a>
+    <header class="app-header">
+      <a class="wordmark" href="index.html">
+        <span aria-hidden="true">
+          Aa
+        </span>
+        Design choices
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">
+          Home
+        </a>
+        <a href="project-1.html">
+          Project 1
+        </a>
+        <a href="project-2.html">
+          Project 2
+        </a>
+        <a href="project-4.html" aria-current="page">
+          Project 4
+        </a>
+      </nav>
+    </header>
+    <main class="workspace">
+      <div class="intro">
+        <p class="eyebrow">
+          MMP 240 · Project 4
+        </p>
+        <h1>
+          A responsive design system
+        </h1>
+        <p>
+          Choose the type, colors, spacing, and component treatments for your site. Explore them at different widths, then download your design files.
+        </p>
+      </div>
+      <section class="restore-panel" aria-label="Import or reset design choices">
+        <div class="restore-actions">
+          <button id="import-design" type="button">
+            Import Design
+          </button>
+          <button id="reset-design" type="button" hidden>
+            Reset
+          </button>
+          <input id="import-file" type="file" accept=".md,.json,text/markdown,text/plain,application/json" hidden>
+        </div>
+        <p class="hint">Import design.md to restore your settings and descriptions. Saving updates the front matter and any descriptions you edit here. Other prose stays as imported. For a new design, the download includes factual bullets summarizing your choices. After importing a design, review and update its descriptions and bullets yourself to match changes to colors, typography, or other settings; they are not regenerated automatically. Older choices JSON files are also supported.</p><p id="restore-status" role="status" hidden>
+        </p>
+      </section>
+      <a class="jump-link" href="#exports">
+        Get your files ↓
+      </a>
+      <div class="studio">
+        <form id="choices" class="controls" novalidate>
+          <div class="system-name">
+            <h2>
+              Overview
+            </h2>
+            <label for="name">
+              Design system name
+            </label>
+            <input id="name" name="name" value="My Project 4 design" maxlength="80" required>
+            <label for="intent">
+              Write a brief description of your overall design system.
+            </label>
+            <textarea id="intent" name="intent" maxlength="1000000" rows="2"></textarea>
+            <p class="hint">
+              Keep audience, purpose, goals, and the overall project plan in project.md.
+            </p>
+          </div>
+          <fieldset>
+            <legend>
+              Colors
+            </legend><label for="colorDescription">Color palette description</label><textarea id="colorDescription" name="colorDescription" maxlength="1000000" rows="2"></textarea>
+            <p class="section-help">
+              Choose your seed colors, including an optional Brand color. Each seed stays exact and is placed from 100 (lightest) to 900 (darkest). Assign the numbered swatches to uses below.
+            </p>
+<div class="color-field seed-field">
+  <input type="color" id="primarySeed-picker" value="#1A1C1E" aria-label="Primary seed picker">
+  <div><label for="primarySeed">Primary</label><input id="primarySeed" name="primarySeed" class="hex" value="#1A1C1E" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="primarySeed-help"><p class="hint" id="primarySeed-help">Typically the default text color.</p></div>
+</div>
+<div class="color-field seed-field">
+  <input type="color" id="secondarySeed-picker" value="#9AC1F0" aria-label="Secondary seed picker">
+  <div><label for="secondarySeed">Secondary</label><input id="secondarySeed" name="secondarySeed" class="hex" value="#9AC1F0" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="secondarySeed-help"><p class="hint" id="secondarySeed-help">Alternative background color or a color to complement Primary.</p></div>
+</div>
+<div class="color-field seed-field">
+  <input type="color" id="actionSeed-picker" value="#E45F2B" aria-label="Action seed picker">
+  <div><label for="actionSeed">Action</label><input id="actionSeed" name="actionSeed" class="hex" value="#E45F2B" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="actionSeed-help"><p class="hint" id="actionSeed-help">Color for links, buttons, and interactive elements.</p></div>
+</div>
+<div class="color-field seed-field">
+  <input type="color" id="accentSeed-picker" value="#A0E548" aria-label="Accent seed picker">
+  <div><label for="accentSeed">Accent</label><input id="accentSeed" name="accentSeed" class="hex" value="#A0E548" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="accentSeed-help"><p class="hint" id="accentSeed-help">Another option for visual emphasis, additional sections, and highlighting.</p></div>
+</div>
+<div class="color-field seed-field">
+  <input type="color" id="neutralSeed-picker" value="#F7F5F2" aria-label="Neutral seed picker">
+  <div><label for="neutralSeed">Neutral</label><input id="neutralSeed" name="neutralSeed" class="hex" value="#F7F5F2" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="neutralSeed-help"><p class="hint" id="neutralSeed-help">Typically the default background color.</p></div>
+</div>
+<div class="color-field seed-field">
+  <input type="color" id="brandSeed-picker" value="#DBDE2D" aria-label="Brand seed picker">
+  <div><label for="brandSeed">Brand</label><input id="brandSeed" name="brandSeed" class="hex" value="#DBDE2D" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="brandSeed-help"><p class="hint" id="brandSeed-help">Optional brand color for a logo, site title, and brand emphasis, if different from other colors.</p></div>
+</div>
+<p class="hint">To aid text contrast, the Greyscale option offers shades from white to black alongside your palette colors.</p><div id="greyscale-shades"></div><h3>Additional colors</h3><p class="hint">Preserve extra colors from your design.md. Use unique CSS names and six-digit hex values.</p><div id="additional-colors"></div><button id="add-color" type="button">Add color</button>
+            <p class="hint">
+              A number identifies a shade. Check the contrast of the actual foreground and background you use together.
+            </p>
+          </fieldset>
+<fieldset>
+            <legend>
+              Typography
+            </legend><label for="typeDescription">Type system description</label><textarea id="typeDescription" name="typeDescription" maxlength="1000000" rows="2"></textarea>
+            <p class="section-help">
+              Set the root size and type scale at two screen widths. The generated CSS uses clamp() between those endpoints.
+            </p>
+            <datalist id="font-catalog">
+            </datalist>
+            <div class="two-fields">
+              <div>
+                <label for="bodyFont">
+                  Body font
+                </label>
+                <input id="bodyFont" name="bodyFont" list="font-catalog" value="Source Sans 3" required>
+              </div>
+              <div>
+                <label for="headingFont">
+                  Heading font
+                </label>
+                <input id="headingFont" name="headingFont" list="font-catalog" value="Playfair Display" required>
+              </div>
+            </div>
+            <p class="hint">
+              Search the font catalog. Check your selected weights in Google Fonts and Figma.
+            </p>
+            <div class="two-fields">
+              <div>
+                <label for="bodyWeight">
+                  Body weight
+                </label>
+                <select id="bodyWeight" name="bodyWeight">
+                  <option value="300">
+                    300
+                  </option>
+                  <option value="400" selected>
+                    400
+                  </option>
+                  <option value="500">
+                    500
+                  </option>
+                  <option value="600">
+                    600
+                  </option>
+                  <option value="700">
+                    700
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="headingWeight">
+                  Heading weight
+                </label>
+                <select id="headingWeight" name="headingWeight">
+                  <option value="400">
+                    400
+                  </option>
+                  <option value="500">
+                    500
+                  </option>
+                  <option value="600">
+                    600
+                  </option>
+                  <option value="700" selected>
+                    700
+                  </option>
+                  <option value="800">
+                    800
+                  </option>
+                  <option value="900">
+                    900
+                  </option>
+                </select>
+              </div>
+            </div>
+            <h3>Font size settings</h3><div class="endpoint-fields">
+              <section>
+                <h3>
+                  Narrow/Mobile screen
+                </h3>
+                <div>
+                  <input type="hidden" id="minWidth" name="minWidth" value="320">
+                </div>
+                <div>
+                  <label for="rootSize">
+                    Base / html size (px)
+                  </label>
+                  <input id="rootSize" name="rootSize" type="number" value="16" min="12" max="32" step="any" required>
+                </div>
+                <div>
+                  <label for="typeScale">
+                    Type scale
+                  </label>
+                  <select id="typeScale" name="typeScale">
+                    <option value="1.067">
+                      Minor second · 1.067
+                    </option>
+                    <option value="1.125">
+                      Major second · 1.125
+                    </option>
+                    <option value="1.2" selected>
+                      Minor third · 1.2
+                    </option>
+                    <option value="1.25">
+                      Major third · 1.25
+                    </option>
+                    <option value="1.3">
+                      1.3
+                    </option>
+                    <option value="1.333">
+                      Perfect fourth · 1.333
+                    </option>
+                    <option value="1.414">
+                      Augmented fourth · 1.414
+                    </option>
+                    <option value="1.5">
+                      Perfect fifth · 1.5
+                    </option>
+                    <option value="1.6">
+                      1.6
+                    </option>
+                    <option value="1.618">
+                      Golden ratio · 1.618
+                    </option>
+                  </select>
+                </div>
+              </section>
+              <section>
+                <h3>
+                  Wide screen
+                </h3>
+                <div>
+                  <input type="hidden" id="maxWidth" name="maxWidth" value="1200">
+                </div>
+                <div>
+                  <label for="wideRootSize">
+                    Base / html size (px)
+                  </label>
+                  <input id="wideRootSize" name="wideRootSize" type="number" value="18" min="12" max="32" step="any" required>
+                </div>
+                <div>
+                  <label for="wideTypeScale">
+                    Type scale
+                  </label>
+                  <select id="wideTypeScale" name="wideTypeScale">
+                    <option value="1.067">
+                      Minor second · 1.067
+                    </option>
+                    <option value="1.125">
+                      Major second · 1.125
+                    </option>
+                    <option value="1.2">
+                      Minor third · 1.2
+                    </option>
+                    <option value="1.25">
+                      Major third · 1.25
+                    </option>
+                    <option value="1.3">
+                      1.3
+                    </option>
+                    <option value="1.333" selected>
+                      Perfect fourth · 1.333
+                    </option>
+                    <option value="1.414">
+                      Augmented fourth · 1.414
+                    </option>
+                    <option value="1.5">
+                      Perfect fifth · 1.5
+                    </option>
+                    <option value="1.6">
+                      1.6
+                    </option>
+                    <option value="1.618">
+                      Golden ratio · 1.618
+                    </option>
+                  </select>
+                </div>
+              </section>
+            </div>
+            <p class="hint">
+              The base sets html font-size. Body text is 1rem. Rem-based spacing grows with the root. These widths control fluid sizing; layout breakpoints can be different.
+            </p>
+            <div class="two-fields">
+              <div>
+                <label for="lineHeight">
+                  Body line height
+                </label>
+                <input id="lineHeight" name="lineHeight" type="number" value="1.5" min="1" max="3" step="any" required>
+              </div>
+              <div>
+                <label for="headingLineHeight">
+                  Heading line height
+                </label>
+                <input id="headingLineHeight" name="headingLineHeight" type="number" value="1.15" min="1" max="3" step="any" required>
+              </div>
+            </div>
+            <div class="heading-sizes">
+              <div>
+                <label for="h1">
+                  h1
+                </label>
+                <select id="h1" name="h1">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm">
+                    sm
+                  </option>
+                  <option value="md">
+                    md
+                  </option>
+                  <option value="lg">
+                    lg
+                  </option>
+                  <option value="xl">
+                    xl
+                  </option>
+                  <option value="xxl">
+                    2xl
+                  </option>
+                  <option value="xxxl" selected>
+                    3xl
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="h2">
+                  h2
+                </label>
+                <select id="h2" name="h2">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm">
+                    sm
+                  </option>
+                  <option value="md">
+                    md
+                  </option>
+                  <option value="lg">
+                    lg
+                  </option>
+                  <option value="xl">
+                    xl
+                  </option>
+                  <option value="xxl" selected>
+                    2xl
+                  </option>
+                  <option value="xxxl">
+                    3xl
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="h3">
+                  h3
+                </label>
+                <select id="h3" name="h3">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm">
+                    sm
+                  </option>
+                  <option value="md">
+                    md
+                  </option>
+                  <option value="lg">
+                    lg
+                  </option>
+                  <option value="xl" selected>
+                    xl
+                  </option>
+                  <option value="xxl">
+                    2xl
+                  </option>
+                  <option value="xxxl">
+                    3xl
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="h4">
+                  h4
+                </label>
+                <select id="h4" name="h4">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm">
+                    sm
+                  </option>
+                  <option value="md">
+                    md
+                  </option>
+                  <option value="lg" selected>
+                    lg
+                  </option>
+                  <option value="xl">
+                    xl
+                  </option>
+                  <option value="xxl">
+                    2xl
+                  </option>
+                  <option value="xxxl">
+                    3xl
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="h5">
+                  h5
+                </label>
+                <select id="h5" name="h5">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm">
+                    sm
+                  </option>
+                  <option value="md" selected>
+                    md
+                  </option>
+                  <option value="lg">
+                    lg
+                  </option>
+                  <option value="xl">
+                    xl
+                  </option>
+                  <option value="xxl">
+                    2xl
+                  </option>
+                  <option value="xxxl">
+                    3xl
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="h6">
+                  h6
+                </label>
+                <select id="h6" name="h6">
+                  <option value="xs">
+                    xs
+                  </option>
+                  <option value="sm" selected>
+                    sm
+                  </option>
+                  <option value="md">
+                    md
+                  </option>
+                  <option value="lg">
+                    lg
+                  </option>
+                  <option value="xl">
+                    xl
+                  </option>
+                  <option value="xxl">
+                    2xl
+                  </option>
+                  <option value="xxxl">
+                    3xl
+                  </option>
+                </select>
+              </div>
+            </div>
+            <h3>
+              Type at each endpoint
+            </h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      Role
+                    </th>
+                    <th scope="col">
+                      Narrow
+                    </th>
+                    <th scope="col">
+                      Wide
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="type-values">
+                </tbody>
+              </table>
+            </div>
+            <p id="type-warning" class="hint">
+            </p>
+          <div id="page-color-fields"></div><div id="type-contrast" class="contrast-summary"></div></fieldset>
+<fieldset>
+            <legend>
+              Layout
+            </legend><label for="layoutDescription">Overall layout approach</label><textarea id="layoutDescription" name="layoutDescription" maxlength="1000000" rows="2"></textarea><label for="layoutPlan">
+              How will your page layout change between narrow and wide screens?
+            </label>
+            <textarea id="layoutPlan" name="layoutPlan" maxlength="1000000" rows="2"></textarea>
+            <h3>Spacing</h3><p class="section-help">
+              Use the spacing rhythm for gaps, section spacing, and padding.
+            </p>
+            <div>
+              <label for="space">
+                Base spacing unit (px)
+              </label>
+              <input id="space" name="space" type="number" value="4" min="0" step="any" required>
+              <div id="spacing-values" class="spacing-ruler"></div>
+            </div>
+            <div>
+              <label for="pageWidth">
+                Maximum page width (px at narrow root)
+              </label>
+              <input id="pageWidth" name="pageWidth" type="number" value="1120" min="320" max="2400" step="1" required>
+            </div>
+            <div>
+              <label for="readingWidth">
+                Maximum prose width (ch)
+              </label>
+              <input id="readingWidth" name="readingWidth" type="number" value="65" min="35" max="100" step="1" required>
+            </div>
+            <div>
+              <label for="gridGap">
+                Grid gap
+              </label>
+              <select id="gridGap" name="gridGap">
+                <option value="1">
+                  space-1
+                </option>
+                <option value="2">
+                  space-2
+                </option>
+                <option value="3">
+                  space-3
+                </option>
+                <option value="4" selected>
+                  space-4
+                </option>
+                <option value="6">
+                  space-6
+                </option>
+                <option value="8">
+                  space-8
+                </option>
+                <option value="12">
+                  space-12
+                </option>
+                <option value="16">
+                  space-16
+                </option>
+                <option value="24">
+                  space-24
+                </option>
+                <option value="32">
+                  space-32
+                </option>
+              </select>
+            </div>
+            <div class="endpoint-fields">
+              <section>
+                <h3>
+                  Narrow/Mobile screen
+                </h3>
+                <div>
+                  <label for="contentPadding">
+                    Content padding
+                  </label>
+                  <select id="contentPadding" name="contentPadding">
+                    <option value="1">
+                      space-1
+                    </option>
+                    <option value="2">
+                      space-2
+                    </option>
+                    <option value="3">
+                      space-3
+                    </option>
+                    <option value="4" selected>
+                      space-4
+                    </option>
+                    <option value="6">
+                      space-6
+                    </option>
+                    <option value="8">
+                      space-8
+                    </option>
+                    <option value="12">
+                      space-12
+                    </option>
+                    <option value="16">
+                      space-16
+                    </option>
+                    <option value="24">
+                      space-24
+                    </option>
+                    <option value="32">
+                      space-32
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sectionSpacing">
+                    Section spacing
+                  </label>
+                  <select id="sectionSpacing" name="sectionSpacing">
+                    <option value="1">
+                      space-1
+                    </option>
+                    <option value="2">
+                      space-2
+                    </option>
+                    <option value="3">
+                      space-3
+                    </option>
+                    <option value="4">
+                      space-4
+                    </option>
+                    <option value="6">
+                      space-6
+                    </option>
+                    <option value="8" selected>
+                      space-8
+                    </option>
+                    <option value="12">
+                      space-12
+                    </option>
+                    <option value="16">
+                      space-16
+                    </option>
+                    <option value="24">
+                      space-24
+                    </option>
+                    <option value="32">
+                      space-32
+                    </option>
+                  </select>
+                </div>
+              </section>
+              <section>
+                <h3>
+                  Wide screen
+                </h3>
+                <div>
+                  <label for="wideContentPadding">
+                    Content padding
+                  </label>
+                  <select id="wideContentPadding" name="wideContentPadding">
+                    <option value="1">
+                      space-1
+                    </option>
+                    <option value="2">
+                      space-2
+                    </option>
+                    <option value="3">
+                      space-3
+                    </option>
+                    <option value="4">
+                      space-4
+                    </option>
+                    <option value="6">
+                      space-6
+                    </option>
+                    <option value="8" selected>
+                      space-8
+                    </option>
+                    <option value="12">
+                      space-12
+                    </option>
+                    <option value="16">
+                      space-16
+                    </option>
+                    <option value="24">
+                      space-24
+                    </option>
+                    <option value="32">
+                      space-32
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wideSectionSpacing">
+                    Section spacing
+                  </label>
+                  <select id="wideSectionSpacing" name="wideSectionSpacing">
+                    <option value="1">
+                      space-1
+                    </option>
+                    <option value="2">
+                      space-2
+                    </option>
+                    <option value="3">
+                      space-3
+                    </option>
+                    <option value="4">
+                      space-4
+                    </option>
+                    <option value="6">
+                      space-6
+                    </option>
+                    <option value="8">
+                      space-8
+                    </option>
+                    <option value="12">
+                      space-12
+                    </option>
+                    <option value="16" selected>
+                      space-16
+                    </option>
+                    <option value="24">
+                      space-24
+                    </option>
+                    <option value="32">
+                      space-32
+                    </option>
+                  </select>
+                </div>
+              </section>
+            </div>
+            
+          </fieldset>
+<fieldset><legend>Elevation and Depth</legend><label for="elevationDescription">Elevation and depth description</label><textarea id="elevationDescription" name="elevationDescription" maxlength="1000000" rows="2"></textarea>
+<label class="check-label"><input type="checkbox" id="useShadow" name="useShadow"> Use box shadows</label>
+<div id="shadow-options" hidden><label for="shadowPreset">Box shadow preset</label><select id="shadowPreset" name="shadowPreset"><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option><option value="custom">Custom</option></select>
+<label for="shadowValue">CSS box-shadow value</label><input id="shadowValue" name="shadowValue" value="rgba(149, 157, 165, 0.2) 0px 8px 24px" maxlength="500">
+</div><label class="check-label"><input type="checkbox" id="useBorder" name="useBorder" checked> Use borders</label>
+<div id="border-options" class="border-fields"><div><label for="borderWidth">Border thickness (px)</label><input type="number" id="borderWidth" name="borderWidth" value="1" min="0" max="30" step="any" required></div>
+<div><label for="borderStyle">Border style</label><select id="borderStyle" name="borderStyle"><option>solid</option><option>dashed</option><option>dotted</option><option>double</option><option>groove</option><option>ridge</option><option>inset</option><option>outset</option></select></div>
+<div id="border-color-field"></div></div>
+<label class="check-label"><input type="checkbox" id="useRadius" name="useRadius"> Use border radius</label>
+<div id="radius-options" hidden>
+<div class="radius-fields"><div>
+<label for="radiusSmall">Small radius (px)</label><input type="number" id="radiusSmall" name="radiusSmall" value="8" min="0" step="any" required></div>
+<div>
+<label for="radiusLarge">Large radius (px)</label><input type="number" id="radiusLarge" name="radiusLarge" value="16" min="0" step="any" required></div></div>
+<p class="hint">Small radius applies to example buttons; large radius applies to example cards.</p>
+</div><div class="depth-preview-stage"><div id="depth-preview" aria-label="Box shadow, border, and radius example">Light</div></div></fieldset>
+<fieldset>
+            <legend>
+              Interaction, components and icons
+            </legend><label for="componentDescription">Interaction, components and icons description</label><textarea id="componentDescription" name="componentDescription" maxlength="1000000" rows="2"></textarea>
+            
+            
+            
+            
+            <label for="componentNotes">
+              Where will these components be used, and what states or behavior do they need?
+            </label>
+            <textarea id="componentNotes" name="componentNotes" maxlength="1000000" rows="2"></textarea>
+            <div>
+              <label for="iconLibrary">
+                Icon library
+              </label>
+              <select id="iconLibrary" name="iconLibrary">
+                <option value="none" selected>
+                  No icons planned
+                </option>
+                <option value="lucide">
+                  Lucide
+                </option>
+                <option value="other">
+                  Other library
+                </option>
+              </select>
+            </div>
+            <div id="icon-details" hidden>
+              <label for="iconSource">
+                Library name and URL
+              </label>
+              <input id="iconSource" name="iconSource" value="" maxlength="500">
+              <label for="iconPlan">
+                Icon names, placement, and labels
+              </label>
+              <textarea id="iconPlan" name="iconPlan" maxlength="1000000" rows="2"></textarea>
+              <p class="hint">
+                For example, arrow-right beside “Read more” is decorative. An icon-only menu button needs a name and an expanded state. Choose Lucide to preview an arrow beside the button text, map, book, and compass icons in card titles, and an information icon beside supporting text. Custom icons from another library will not appear in the example preview.
+              </p>
+            </div>
+            
+          <div id="color-role-fields"></div><div id="component-contrast" class="contrast-summary"></div></fieldset>
+        </form>
+        <aside class="preview-column" aria-label="Live design preview">
+          <div class="preview-sticky">
+            <div class="preview-toolbar">
+              <strong>
+                Live examples
+              </strong>
+              <a href="#color-role-fields">
+                Edit colors
+              </a>
+            </div>
+            <label for="preview-width">
+              Preview width
+            </label>
+            <input id="preview-width" type="range" min="320" max="1200" value="1200" step="1">
+            <div class="preview-buttons">
+              <button type="button" id="preview-narrow">
+                Narrow
+              </button>
+              <output id="width-value" for="preview-width">
+                1200px
+              </output>
+              <button type="button" id="preview-wide">
+                Wide
+              </button>
+            </div>
+            <label for="preview-state">
+              Component state
+            </label>
+            <select id="preview-state">
+              <option value="default">
+                Default
+              </option>
+              <option value="hover">
+                Hover
+              </option>
+              <option value="focus">
+                Keyboard focus
+              </option>
+            </select>
+            <p class="hint">
+              Wide previews scale to fit this panel. The label shows their actual layout width. Use the full-size example to inspect text size and keyboard focus.
+            </p>
+            <button id="open-preview" type="button">
+              Open full-size example
+            </button>
+            <p id="preview-notice" class="preview-notice" hidden>
+            </p>
+            <div class="preview-canvas" id="preview-canvas">
+              <iframe id="preview" title="Website examples using your exported CSS" sandbox="allow-same-origin">
+              </iframe>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <section id="exports" class="exports">
+        <h2>
+          Download your design files
+        </h2>
+        <div id="errors" class="error-box" role="status" hidden>
+        </div>
+        <p id="warning" class="warning" hidden>
+        </p>
+        <div class="export-cards">
+          <div>
+            <span class="file-tag">
+              tokens.css
+            </span>
+            <h3>
+              Website styles
+            </h3>
+            <p>
+              The tokens.css file should be downloaded and saved in the same location as the other CSS files for your site. When loading your CSS on a page, make sure to load tokens.css before style.css or any other CSS file that will use your design tokens. CSS Variables (aka custom properties) have been created for all of the design decisions made in this form.
+            </p>
+            <button data-download="tokens.css" type="button">
+              Download CSS
+            </button>
+          </div>
+          <div>
+            <span class="file-tag">
+              design.md
+            </span>
+            <h3>
+              Design documentation
+            </h3>
+            <p>
+              Design documentation and editable front matter. The design.md file documents your design decisions. As a markdown file, it’s meant to be able to be read by humans and AI systems. Download this and include it in the root directory of your web project.
+            </p>
+            <p>
+              On this form the design.md file can also be imported and it will adjust the form values. This allows you to save a design and then edit it later.
+            </p>
+            <button data-download="design.md" type="button">
+              Download design.md
+            </button>
+          </div>
+          <div>
+            <span class="file-tag">Narrow.tokens.json + Wide.tokens.json</span>
+            <h3>Figma variables</h3>
+            <p>Download both files to update the Narrow and Wide modes in the provided Figma file.</p>
+            <p id="figma-starter-link" class="hint">Figma starter file with mapped example layouts — link coming soon.</p>
+            <div class="figma-downloads">
+              <button data-download="Narrow.tokens.json" type="button">Download Narrow mode variables</button>
+              <button data-download="Wide.tokens.json" type="button">Download Wide mode variables</button>
+            </div>
+            <p>To import the Figma variables into the provided Figma file:</p>
+            <ol>
+              <li>Open the <strong>Variables view</strong>.</li>
+              <li>Select an existing collection, then right-click on the mode you want to update and choose <strong>Import mode</strong>.</li>
+              <li>Select the file for that mode (Narrow or Wide) and click <strong>Open</strong>.</li>
+            </ol>
+          </div>
+        </div>
+        <h3>
+          View and copy files
+        </h3>
+        <div class="code-toolbar">
+          <label for="export-format">
+            File
+          </label>
+          <select id="export-format">
+            <option>
+              tokens.css
+            </option>
+            <option>
+              design.md
+            </option>
+            <option>Narrow.tokens.json</option>
+            <option>Wide.tokens.json</option>
+          </select>
+          <button id="copy" type="button">
+            Copy file
+          </button>
+        </div>
+        <textarea id="code-output" class="code-output" aria-label="Generated file contents" readonly spellcheck="false" rows="2"></textarea>
+        <output id="status" class="copy-status" role="status">
+        </output>
+      </section>
+    </main>
+    <footer class="app-footer">
+      MMP 240 · Project 4 design system
+    </footer>
+  </body>
+</html>
