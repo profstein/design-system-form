@@ -1,4 +1,4 @@
-/* New records summarize choices; imported prose changes only through textareas. */
+/* Prose changes only through textareas, including optional student-added summaries. */
 'use strict';
 const descriptionSections = {
   intent: 'Overview',
@@ -92,10 +92,8 @@ function choiceSummaries(fields) {
 }
 function documentBody(fields) {
   if (!importedDocument) {
-    const summaries = choiceSummaries(fields);
     return '\n# Design system\n\n' + Object.entries(descriptionSections).map(([field, heading]) => {
-      const bullets = (summaries[field] || []).map((text) => '- ' + text).join('\n');
-      return `## ${heading}\n\n` + [fields[field], bullets].filter(Boolean).join('\n\n');
+      return `## ${heading}\n\n${fields[field]}`;
     }).join('\n\n') + '\n';
   }
   const body = importedDocument.body;

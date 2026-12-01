@@ -697,6 +697,18 @@ for (const summary of [$('#preview-notice'), $('#errors')]) summary.addEventList
   field.focus({ preventScroll: true });
   field.scrollIntoView({ block: 'center' });
 });
+$('#choices').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-add-summary]');
+  if (!button) return;
+  const field = document.getElementById(button.dataset.addSummary);
+  const summary = choiceSummaries(snapshot())[field.id] || [];
+  if (!summary.length) return;
+  const text = summary.map((item) => '- ' + item).join('\n');
+  field.value = field.value + (field.value ? (field.value.endsWith('\n\n') ? '' : field.value.endsWith('\n') ? '\n' : '\n\n') : '') + text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(field.value.length, field.value.length);
+});
 $('#choices').addEventListener('input', (event) => {
   const field = event.target;
   if (updateAdditionalColor(field)) return;

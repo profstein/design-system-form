@@ -8,14 +8,14 @@
     </title>
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="project-4.css?v=10">
+    <link rel="stylesheet" href="project-4.css?v=11">
     <script src="fonts.js?v=3" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
-    <script src="project-4-markdown.js?v=7" defer></script>
+    <script src="project-4-markdown.js?v=8" defer></script>
     <script src="vendor/heroicons.js?v=1" defer></script>
     <script src="font-picker.js?v=1" defer></script>
-    <script src="project-4.js?v=21" defer></script>
+    <script src="project-4.js?v=22" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -65,7 +65,7 @@
           </button>
           <input id="import-file" type="file" accept=".md,.json,text/markdown,text/plain,application/json" hidden>
         </div>
-        <p class="hint">Import design.md to restore your settings and descriptions. Saving updates the front matter and any descriptions you edit here. Other prose stays as imported. For a new design, the download includes factual bullets summarizing your choices. After importing a design, review and update its descriptions and bullets yourself to match changes to colors, typography, or other settings; they are not regenerated automatically. Older choices JSON files are also supported.</p><p id="restore-status" role="status" hidden>
+        <p class="hint">Import design.md to restore your settings and descriptions. Saving updates the front matter and any descriptions you edit here. Other prose stays as imported. Summaries are optional: use an Add Summary button to append current settings to a description, then edit or delete the text as needed. Descriptions and added summaries do not update automatically when settings change. If you reorganize your document’s sections, you can copy the updated front matter from the download into your existing design.md instead of replacing the whole file. Older choices JSON files are also supported.</p><p id="restore-status" role="status" hidden>
         </p>
       </section>
       <a class="jump-link" href="#exports">
@@ -93,6 +93,7 @@
             <legend>
               Colors
             </legend><label for="colorDescription">Color palette description</label><textarea id="colorDescription" name="colorDescription" maxlength="1000000" rows="2"></textarea>
+            <div class="summary-actions"><button type="button" data-add-summary="colorDescription" aria-describedby="colorDescription-summary-help">Add Color Summary</button><p class="hint" id="colorDescription-summary-help">Appends a summary of your current settings to this description. You can edit or delete it. Added summaries do not update automatically; delete an old summary before adding a replacement.</p></div>
             <p class="section-help">
               Choose your seed colors, including an optional Brand color. Each seed stays exact and is placed from 100 (lightest) to 900 (darkest). Assign the numbered swatches to uses below.
             </p>
@@ -129,6 +130,7 @@
             <legend>
               Typography
             </legend><label for="typeDescription">Type system description</label><textarea id="typeDescription" name="typeDescription" maxlength="1000000" rows="2"></textarea>
+            <div class="summary-actions"><button type="button" data-add-summary="typeDescription" aria-describedby="typeDescription-summary-help">Add Type Summary</button><p class="hint" id="typeDescription-summary-help">Appends a summary of your current settings to this description. You can edit or delete it. Added summaries do not update automatically; delete an old summary before adding a replacement.</p></div>
             <p class="section-help">
               Set the root size and type scale at two screen widths. The generated CSS uses clamp() between those endpoints.
             </p>
@@ -536,7 +538,8 @@
 <fieldset>
             <legend>
               Layout
-            </legend><label for="layoutDescription">Overall layout approach</label><textarea id="layoutDescription" name="layoutDescription" maxlength="1000000" rows="2"></textarea><label for="layoutPlan">
+            </legend><label for="layoutDescription">Overall layout approach</label><textarea id="layoutDescription" name="layoutDescription" maxlength="1000000" rows="2"></textarea>
+            <div class="summary-actions"><button type="button" data-add-summary="layoutDescription" aria-describedby="layoutDescription-summary-help">Add Layout Summary</button><p class="hint" id="layoutDescription-summary-help">Appends a summary of your current settings to this description. You can edit or delete it. Added summaries do not update automatically; delete an old summary before adding a replacement.</p></div><label for="layoutPlan">
               How will your page layout change between narrow and wide screens?
             </label>
             <textarea id="layoutPlan" name="layoutPlan" maxlength="1000000" rows="2"></textarea>
@@ -757,6 +760,7 @@
             
           </fieldset>
 <fieldset><legend>Elevation and Depth</legend><label for="elevationDescription">Elevation and depth description</label><textarea id="elevationDescription" name="elevationDescription" maxlength="1000000" rows="2"></textarea>
+            <div class="summary-actions"><button type="button" data-add-summary="elevationDescription" aria-describedby="elevationDescription-summary-help">Add Elevation Summary</button><p class="hint" id="elevationDescription-summary-help">Appends a summary of your current settings to this description. You can edit or delete it. Added summaries do not update automatically; delete an old summary before adding a replacement.</p></div>
 <label class="check-label"><input type="checkbox" id="useShadow" name="useShadow"> Use box shadows</label>
 <div id="shadow-options" hidden><label for="shadowPreset">Box shadow preset</label><select id="shadowPreset" name="shadowPreset"><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option><option value="custom">Custom</option></select>
 <label for="shadowValue">CSS box-shadow value</label><input id="shadowValue" name="shadowValue" value="rgba(149, 157, 165, 0.2) 0px 8px 24px" maxlength="500">

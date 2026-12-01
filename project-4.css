@@ -272,3 +272,6 @@ body[data-project="4"] .figma-downloads button { margin-top: 0; }
 @media (max-width: 450px) {
   .border-fields { grid-template-columns: 1fr; }
 }
+
+.summary-actions { margin-block: .6rem 1rem; }
+.summary-actions .hint { margin-block: .4rem 0; }
