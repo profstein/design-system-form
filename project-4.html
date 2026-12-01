@@ -8,13 +8,14 @@
     </title>
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="project-4.css?v=7">
+    <link rel="stylesheet" href="project-4.css?v=8">
     <script src="fonts.js?v=3" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
-    <script src="project-4-markdown.js?v=3" defer></script>
+    <script src="project-4-markdown.js?v=4" defer></script>
+    <script src="vendor/heroicons.js?v=1" defer></script>
     <script src="font-picker.js?v=1" defer></script>
-    <script src="project-4.js?v=17" defer></script>
+    <script src="project-4.js?v=18" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -794,22 +795,26 @@
                 <option value="lucide">
                   Lucide
                 </option>
+                <option value="heroicons">
+                  Heroicons
+                </option>
                 <option value="other">
                   Other library
                 </option>
               </select>
             </div>
             <div id="icon-details" hidden>
-              <label for="iconSource">
-                Library name and URL
-              </label>
-              <input id="iconSource" name="iconSource" value="" maxlength="500">
+              <div id="custom-icon-fields" class="two-fields" hidden>
+                <div><label for="iconName">Library name</label><input id="iconName" name="iconName" value="" maxlength="500" disabled></div>
+                <div><label for="iconUrl">Library URL</label><input id="iconUrl" name="iconUrl" type="url" value="" maxlength="2000" disabled></div>
+              </div>
+              <p id="icon-library-link" class="hint" hidden></p>
               <label for="iconPlan">
                 Icon names, placement, and labels
               </label>
               <textarea id="iconPlan" name="iconPlan" maxlength="1000000" rows="2"></textarea>
               <p class="hint">
-                For example, arrow-right beside “Read more” is decorative. An icon-only menu button needs a name and an expanded state. Choose Lucide to preview an arrow beside the button text, map, book, and compass icons in card titles, and an information icon beside supporting text. Custom icons from another library will not appear in the example preview.
+                For example, arrow-right beside “Read more” is decorative. An icon-only menu button needs a name and an expanded state. Choose Lucide or Heroicons to preview icons beside the button text, card titles, and supporting text. Custom icons from another library will not appear in the example preview.
               </p>
             </div>
             

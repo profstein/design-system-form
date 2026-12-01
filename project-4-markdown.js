@@ -84,7 +84,10 @@ function choiceSummaries(fields) {
       ...['Links', 'Focus indicator', 'Button', 'Navigation', 'Card', 'Icon'].map((name) => `${name}: ${group(name)}.`),
       'Card titles follow the card text color. The navigation site title uses the Brand seed.'
     ],
-    iconPlan: [fields.iconLibrary === 'none' ? 'Icon library: no icons planned.' : `Icon library: ${code(fields.iconLibrary)}.${fields.iconSource ? ' Source: ' + code(fields.iconSource) + '.' : ''}`]
+    iconPlan: fields.iconLibrary === 'none' ? ['Icon library: no icons planned.'] : (() => {
+      const library = { lucide: ['Lucide', 'https://lucide.dev'], heroicons: ['Heroicons', 'https://heroicons.com'] }[fields.iconLibrary] || [fields.iconName || 'Other library', fields.iconUrl];
+      return [`Icon library: ${code(library[0])}.`, ...(library[1] ? [`Icon library URL: ${code(library[1])}.`] : [])];
+    })()
   };
 }
 function documentBody(fields) {
@@ -120,6 +123,7 @@ function frontMatter(fields) {
   const settings = { ...(importedDocument?.metadata.settings || {}), ...Object.fromEntries(Object.entries(fields).filter(([key]) => key !== 'name' && !descriptionSections[key] && !key.endsWith('Seed'))) };
   delete settings.name;
   delete settings.readingWidth;
+  delete settings.iconSource;
   const seeds = Object.keys(familyNames).map((family) => ({ name: family, value: fields[family + 'Seed'] }));
   const shades = Object.keys(familyNames).map((family) => {
     const valid = /^#[\da-f]{6}$/i.test(fields[family + 'Seed']);
@@ -149,7 +153,7 @@ function readMarkdown(text) {
   if (!metadata.settings || typeof metadata.settings !== 'object' || Array.isArray(metadata.settings)) throw new Error('Front matter needs a settings mapping.');
   if (!Array.isArray(metadata.seeds) || !Array.isArray(metadata.shades)) throw new Error('Front matter needs separate seeds and shades lists.');
   const fields = { ...defaultFields };
-  for (const [key, value] of Object.entries(metadata.settings)) {
+  for (const [key, value] of Object.entries(migrateIconFields({ ...metadata.settings }))) {
     if (!Object.hasOwn(fields, key) || descriptionSections[key] || key.endsWith('Seed')) continue;
     fields[key] = typeof fields[key] === 'boolean' ? value : String(value);
   }

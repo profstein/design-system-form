@@ -246,6 +246,7 @@ body[data-project="4"] .preview-canvas {
 .font-picker-popup [role="option"]:hover,
 .font-picker-popup [aria-selected="true"] { color: white; background: var(--blue); }
 .font-picker-status { padding: .6rem .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+#custom-icon-fields[hidden] { display: none; }
 body[data-project="4"] .figma-downloads button { margin-top: 0; }
 .additional-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; margin-block: 1rem; }
 .additional-color button { grid-column: 1 / -1; justify-self: start; }

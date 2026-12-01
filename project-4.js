@@ -143,8 +143,18 @@ function roleCssValue(choice) { return `var(--${choice.replace(/^@/, '')})`; }
 function snapshot() {
   return Object.fromEntries([...$('#choices').elements].filter((field) => field.name).map((field) => [field.name, field.type === 'checkbox' ? field.checked : field.value]));
 }
+function migrateIconFields(fields) {
+  const source = typeof fields.iconSource === 'string' ? fields.iconSource.trim() : '';
+  const url = (source.match(/https?:\/\/[^\s<>"`]+/i)?.[0] || '').replace(/[),.;\]]+$/, '');
+  const name = source.replace(url, '').replace(/\(\s*\)|\[\s*\]/g, '').replace(/^[\s|:;–—-]+|[\s|:;–—-]+$/g, '').trim();
+  if (!Object.hasOwn(fields, 'iconName')) fields.iconName = name;
+  if (!Object.hasOwn(fields, 'iconUrl')) fields.iconUrl = url;
+  delete fields.iconSource;
+  return fields;
+}
 function choicesFile(fields) { return { format: 'mmp240-design-form-choices', version: 5, project: 4, fields, context: savedContext() }; }
 function validateRecord(record, extraColors = additionalColors) {
+  if (record?.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)) migrateIconFields(record.fields);
   if (record?.format === 'mmp240-design-form-choices' && record.project === 4 && record.version === 1 && record.fields && typeof record.fields === 'object') {
     const old = record.fields;
     const fields = { ...defaultFields };
@@ -393,7 +403,13 @@ function specimen(design, stylesheet, state = 'default') {
     compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/>',
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
   };
-  const exampleIcon = (name) => design.iconLibrary === 'lucide' ? `<svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>` : '';
+  const exampleIcon = (name) => {
+    if (design.iconLibrary === 'heroicons') {
+      const heroName = { arrow: 'arrow-right', map: 'map', book: 'book-open', compass: 'map-pin', info: 'information-circle' }[name];
+      return window.heroiconsOutline[heroName].replace('<svg ', '<svg class="icon" focusable="false" ');
+    }
+    return design.iconLibrary === 'lucide' ? `<svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>` : '';
+  };
   const icon = exampleIcon('arrow');
   const infoIcon = exampleIcon('info');
   const cards = [
@@ -536,6 +552,11 @@ function update() {
   $('#preview-notice').textContent = errors.length ? 'The preview shows the last valid design. Correct the fields listed in the exports section.' : '';
   $$('[data-download], #open-preview').forEach((button) => { button.disabled = !exportValid && button.dataset.download !== 'design.md'; });
   $('#icon-details').hidden = fields.iconLibrary === 'none';
+  $('#custom-icon-fields').hidden = fields.iconLibrary !== 'other';
+  for (const id of ['iconName', 'iconUrl']) $(`#${id}`).disabled = fields.iconLibrary !== 'other';
+  const iconLibrary = { lucide: ['Lucide', 'https://lucide.dev'], heroicons: ['Heroicons', 'https://heroicons.com'] }[fields.iconLibrary];
+  $('#icon-library-link').hidden = !iconLibrary;
+  $('#icon-library-link').innerHTML = iconLibrary ? `<a href="${iconLibrary[1]}">${iconLibrary[0]} website</a>` : '';
   if (exportValid) {
     const design = designValues(fields);
     palette = createPalette(fields);
