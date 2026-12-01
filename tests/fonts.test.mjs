@@ -36,3 +36,19 @@ test('bundled catalog works before a fetch and survives offline or old catalog r
   assert.match(window.googleFontsUrl(['Lato']), /700/);
   assert.doesNotThrow(() => window.googleFontsUrl(['Partial font name']));
 });
+
+test('Project 4 import uses supported family metadata independently of the chosen default weights', async () => {
+  const project = await readFile(new URL('../project-4.js', import.meta.url), 'utf8');
+  const window = runtime();
+  const context = vm.createContext({ window });
+  vm.runInContext(project.slice(0, project.indexOf('\ncreateRoleFields();')), context);
+  const url = (bodyFont, headingFont, headingWeight) => {
+    context.design = { bodyFont, headingFont, bodyWeight: 400, headingWeight };
+    return vm.runInContext('fontUrl(design)', context);
+  };
+  // Choosing 100 must not request unsupported weights below Playfair Display's actual 400 minimum.
+  assert.match(url('Source Sans 3', 'Playfair Display', 100), /Playfair\+Display:ital,wght@0,400\.\.900;1,400\.\.900/);
+  // Single-weight static fonts keep a valid request even if the default heading weight is 900.
+  assert.equal(url('Abril Fatface', 'Abril Fatface', 900), 'https://fonts.googleapis.com/css2?family=Abril+Fatface:wght@400&display=swap');
+  assert.match(url('Source Sans 3', 'Lato', 200), /Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900/);
+});

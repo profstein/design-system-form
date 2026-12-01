@@ -86,6 +86,8 @@ The form reports the course targets of text contrast greater than 4.5:1 and main
 
 All three forms request every available weight for the body and heading families, including supported italic styles. Variable fonts use the actual `wght` range; static fonts list exact available styles. The same family is requested only once. Existing weight controls choose the default CSS weight; they do not limit the downloaded styles.
 
+Project 4's heading-weight control offers 100–900 in steps of 100. Selecting a weight outside a family's supported set does not add it to the Google Fonts request; the browser matches the CSS weight against the font's available weights. Refresh the form and download a new stylesheet to replace an older import that requested only a family's default style.
+
 The published form needs no API key. The bundled catalog was refreshed from Google's public font metadata at `https://fonts.google.com/metadata/fonts` on November 27, 2026. That website endpoint is not the documented Developer API; subsequent maintainer refreshes can use the official Developer API with a key.
 
 To refresh from the Developer API, set `GOOGLE_FONTS_API_KEY` in your local environment, then run:

@@ -9,7 +9,7 @@
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="project-4.css?v=7">
-    <script src="fonts.js?v=2" defer>
+    <script src="fonts.js?v=3" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
     <script src="project-4-markdown.js?v=3" defer></script>
@@ -176,6 +176,15 @@
                   Heading weight
                 </label>
                 <select id="headingWeight" name="headingWeight">
+                  <option value="100">
+                    100
+                  </option>
+                  <option value="200">
+                    200
+                  </option>
+                  <option value="300">
+                    300
+                  </option>
                   <option value="400">
                     400
                   </option>
@@ -195,6 +204,7 @@
                     900
                   </option>
                 </select>
+                <p class="hint">The font import includes all weights and italic styles supported by your chosen font. If a selected weight is unavailable, the browser uses an available weight instead.</p>
               </div>
             </div>
             <h3>Font size settings</h3><div class="endpoint-fields">
