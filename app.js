@@ -55,7 +55,7 @@ function spacing(design) {
 }
 function fontStack(family) { return `"${family.replaceAll('"', '\\"')}", sans-serif`; }
 function fontUrl(design) {
-  return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(design.headingFont).replaceAll('%20', '+')}&family=${encodeURIComponent(design.bodyFont).replaceAll('%20', '+')}&display=swap`;
+  return window.googleFontsUrl([design.bodyFont, design.headingFont]);
 }
 function cssRules(design) {
   const sizes = typeScale(design), spaces = spacing(design);

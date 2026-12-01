@@ -155,13 +155,13 @@ body[data-project="4"] .preview-canvas {
   min-height: 400px;
   height: calc(100dvh - 22rem);
   max-height: 1000px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   position: relative;
 }
 body[data-project="4"] .preview-canvas iframe {
   max-width: none;
   height: 780px;
-  transform-origin: top left;
 }
 body[data-project="4"] .preview-sticky {
   max-height: calc(100vh - 3rem);

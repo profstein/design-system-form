@@ -70,7 +70,7 @@ function choiceSummaries(fields) {
     ],
     layoutDescription: [
       `Base spacing unit: ${fields.space}px. Spacing tokens multiply this unit by ${spaceSteps.join(', ')} and scale with the html base size.`,
-      `Maximum page width: ${fields.pageWidth}px at the narrow root size; maximum prose width: ${fields.readingWidth}ch.`,
+      `Maximum site width: ${fields.pageWidth}px. The main page container fits the available width on smaller screens.`,
       `Grid gap: ${code('space-' + fields.gridGap)}.`,
       `Narrow/Mobile content padding: ${code('space-' + fields.contentPadding)}; section spacing: ${code('space-' + fields.sectionSpacing)}.`,
       `Wide content padding: ${code('space-' + fields.wideContentPadding)}; section spacing: ${code('space-' + fields.wideSectionSpacing)}.`
@@ -119,6 +119,7 @@ function documentBody(fields) {
 function frontMatter(fields) {
   const settings = { ...(importedDocument?.metadata.settings || {}), ...Object.fromEntries(Object.entries(fields).filter(([key]) => key !== 'name' && !descriptionSections[key] && !key.endsWith('Seed'))) };
   delete settings.name;
+  delete settings.readingWidth;
   const seeds = Object.keys(familyNames).map((family) => ({ name: family, value: fields[family + 'Seed'] }));
   const shades = Object.keys(familyNames).map((family) => {
     const valid = /^#[\da-f]{6}$/i.test(fields[family + 'Seed']);

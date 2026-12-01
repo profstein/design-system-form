@@ -8,12 +8,12 @@
     </title>
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="project-4.css?v=5">
-    <script src="fonts.js" defer>
+    <link rel="stylesheet" href="project-4.css?v=6">
+    <script src="fonts.js?v=2" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
-    <script src="project-4-markdown.js?v=2" defer></script>
-    <script src="project-4.js?v=11" defer></script>
+    <script src="project-4-markdown.js?v=3" defer></script>
+    <script src="project-4.js?v=16" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -303,8 +303,15 @@
               </section>
             </div>
             <p class="hint">
-              The base sets html font-size. Body text is 1rem. Rem-based spacing grows with the root. These widths control fluid sizing; layout breakpoints can be different.
+              The base size sets html font-size and becomes equivalent to 1rem. It is also the CSS variable --text-size-md, the default body text size. The chosen scale determines the other text sizes: xs, sm, lg, xl, 2xl, and 3xl. Rem-based spacing grows with the root. These widths control fluid sizing; layout breakpoints can be different.
             </p>
+            <div class="table-scroll">
+              <table>
+                <caption>Text size variables</caption>
+                <thead><tr><th scope="col">CSS variable</th><th scope="col">Narrow/Mobile</th><th scope="col">Wide</th></tr></thead>
+                <tbody id="scale-values"></tbody>
+              </table>
+            </div>
             <div class="two-fields">
               <div>
                 <label for="lineHeight">
@@ -319,6 +326,8 @@
                 <input id="headingLineHeight" name="headingLineHeight" type="number" value="1.15" min="1" max="3" step="any" required>
               </div>
             </div>
+            <h3>Base Heading Sizes</h3>
+            <p class="hint">Use the dropdowns below each heading to set its size. Generally H1–H3 should be different sizes, with H1 the largest. If headings share a size, write your own CSS to differentiate them with other type settings like all caps, color, or italic. This form is just a base starter; finish and refine your styling in your project. You can also change a heading’s size and other styles to fit the context—for example, an H3 heading for a card might look different from the default.</p>
             <div class="heading-sizes">
               <div>
                 <label for="h1">
@@ -533,15 +542,10 @@
             </div>
             <div>
               <label for="pageWidth">
-                Maximum page width (px at narrow root)
+                Maximum site width (px)
               </label>
               <input id="pageWidth" name="pageWidth" type="number" value="1120" min="320" max="2400" step="1" required>
-            </div>
-            <div>
-              <label for="readingWidth">
-                Maximum prose width (ch)
-              </label>
-              <input id="readingWidth" name="readingWidth" type="number" value="65" min="35" max="100" step="1" required>
+              <p class="hint">Limits how wide the main page container can grow on larger screens. On smaller screens, it fits the available width.</p>
             </div>
             <div>
               <label for="gridGap">
@@ -841,15 +845,15 @@
                 Keyboard focus
               </option>
             </select>
-            <p class="hint">
-              Wide previews scale to fit this panel. The label shows their actual layout width. Use the full-size example to inspect text size and keyboard focus.
+            <p id="preview-size-hint" class="hint">
+              The preview is shown at 100% at the selected layout width. Scroll sideways to see the rest if it is wider than this panel. If you’re having difficulty viewing it on your screen, use Open full-size example to view it in a separate tab.
             </p>
             <button id="open-preview" type="button">
               Open full-size example
             </button>
             <p id="preview-notice" class="preview-notice" hidden>
             </p>
-            <div class="preview-canvas" id="preview-canvas">
+            <div class="preview-canvas" id="preview-canvas" tabindex="0" role="region" aria-label="Scrollable website preview" aria-describedby="preview-size-hint">
               <iframe id="preview" title="Website examples using your exported CSS" sandbox="allow-same-origin">
               </iframe>
             </div>

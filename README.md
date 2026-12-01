@@ -23,8 +23,8 @@ The site root will become the home page. Existing LMS links to the root should b
 - `styles.css` styles the form.
 - `app.js` handles shared choices, preview, contrast feedback, and Project 1 exports.
 - `project-2.js` supplies the Project 2 CSS and design guide exports; shared JSON export code adds Project 2 layout tokens.
-- `fonts.js` includes the complete local Google Fonts list as a direct-file fallback, then refreshes it from `fonts.json` when possible.
-- `fonts.json` is the catalog data used to maintain that list when the form is served from a web server or GitHub Pages.
+- `fonts.js` includes the complete local Google Fonts metadata fallback and shared CSS2 URL generator, then refreshes metadata from `fonts.json` when possible.
+- `fonts.json` stores supported variants and variable axes, as well as family names and categories.
 
 There are no packages, framework, build step, or server-side data. Open `index.html` and follow a project card, use VS Code Live Server, or use GitHub Pages; all three use the same complete local font catalog.
 
@@ -66,12 +66,34 @@ The live example uses the generated CSS plus preview-only grid layout and border
 Open `project-4.html` through a local web server or GitHub Pages. `project-4.js` and `project-4.css` implement this form using the shared font catalog and base form styles. The course guide links to https://profstein.github.io/design-system-form/project-4.html and carries no separate form copy.
 
 - Set narrow and wide html base sizes and scale ratios. The generator accounts for the fluid root when calculating rem-based heading clamps. Spacing follows the root, with optional endpoint padding and section spacing.
+- Maximum site width is one pixel cap, shared by both Figma modes; it does not scale with the html base size. On smaller screens the container fits the available width. Prose measure is left to content-specific containers in students’ own CSS; the form does not generate a blanket paragraph max-width. Earlier backups that contain the retired prose-width setting remain importable, and that setting is omitted from subsequent exports.
 - Choose primary, secondary, action, accent, and neutral seeds. Each exact seed is placed at 100–900 according to OKLab lightness. Other shades vary OKLCH lightness while retaining hue and chroma. Generated endpoints normally target 92% and 35% lightness, extending around extreme seeds. Chroma is reduced only as needed to fit sRGB, and shades export as hex. Assign palette swatches to page, link, navigation, button, card, and icon roles. Page colors appear under Typography; component colors appear under Components and Icons. Elevation and Depth controls shared border and shadow tokens, applied to the preview card.
-- Inspect default, hover, and focus examples at narrow, wide, and intermediate widths. Wide specimens scale to fit the panel. Open the full-size example for unscaled review.
-- Export `tokens.css`, `design.md`, and `Narrow.tokens.json` and `Wide.tokens.json`. Figma exports preserve existing font and color paths where applicable and add palette and component values. Use the separate download buttons and import each file into its corresponding Narrow or Wide mode. Verify font availability and text-style bindings in the course file.
+- Inspect default, hover, and focus examples at narrow, wide, and intermediate widths. The embedded preview stays at 100% at the selected layout width; scroll horizontally when it is wider than the panel. Use Open full-size example for a separate tab when the panel is difficult to view.
+- Export `tokens.css`, `design.md`, and `Narrow.tokens.json` and `Wide.tokens.json`. Use the separate download buttons and import each file into its corresponding Narrow or Wide mode. Verify font availability and text-style bindings in the course file.
+- Project 4 Figma typography separates the reusable scale from its assignments: `font/size/{xs,sm,md,lg,xl,2xl,3xl}` stores pixel dimensions. `font/line-height/base/{size}` and `font/line-height/headings/{size}` store each endpoint’s font size multiplied by the corresponding body or heading multiplier, also in pixels. All 14 line-height variables have Line height enabled in their scopes and are bound to the example text. These replace the former `font/leading/…` paths and percentage reference values. The form and CSS retain unitless line-height multipliers. `font/element/{body,small,h1…h6}` stores each assigned size name as text; `font/specimen/{element}` stores readable pixel font-size and line-height labels that update on import. Figma cannot turn a text assignment into numeric bindings: when an element’s assigned size changes, rebind its font size and line height to the matching named variables shown by the labels. Importing new base sizes, ratios, or line-height multipliers updates existing bindings automatically.
 - Download `design.md` and restore it with **Import Design**. YAML front matter holds settings, a seeds list, separate numbered shades, and additional colors. Additional colors appear in the form and role selectors. Imported shade values are retained until that family’s seed changes. Earlier choices JSON versions 1–5 remain importable. Invalid imports are rejected before changing the form.
 - Edits are saved in year-long, page-scoped cookies. Initial defaults are not saved automatically. A returning visit shows the cookie message and Reset. Reset clears this form's cookies and restores defaults. Import shows “design choices imported.” Cookie failures appear in the export status and the portable backup remains available.
 - Imported prose is preserved. Each recognized section’s text appears in its description field; editing it replaces only that section’s text. Settings changes update front matter without adding explanations or correcting descriptions. Unrecognized sections and other untouched prose remain intact. New documents include students’ descriptions followed by factual bullets summarizing selected typography, palette, color roles, spacing, borders, shadows, radius, and icons. On import, bullets become editable section text and are preserved rather than regenerated. Older Markdown without the supported front matter cannot restore the form; use its earlier choices JSON instead.
 - `project-4-markdown.js` handles the Markdown record. The vendored js-yaml library and its license are in `vendor/`; no build step or remote dependency is required.
 
 The form reports the course targets of text contrast greater than 4.5:1 and main body text at least 7:1, plus 3:1 checks for focus and meaningful icons. These calculations cover selected opaque pairings. Students still test rendered pages, keyboard behavior, zoom, and responsive layouts.
+
+## Google Fonts weights and metadata
+
+All three forms request every available weight for the body and heading families, including supported italic styles. Variable fonts use the actual `wght` range; static fonts list exact available styles. The same family is requested only once. Existing weight controls choose the default CSS weight; they do not limit the downloaded styles.
+
+The published form needs no API key. The bundled catalog was refreshed from Google's public font metadata at `https://fonts.google.com/metadata/fonts` on November 27, 2026. That website endpoint is not the documented Developer API; subsequent maintainer refreshes can use the official Developer API with a key.
+
+To refresh from the Developer API, set `GOOGLE_FONTS_API_KEY` in your local environment, then run:
+
+```sh
+node scripts/refresh-fonts.mjs
+```
+
+The script requests `capability=VF` so Google returns variable axis ranges. It regenerates both `fonts.json` and the fallback in `fonts.js`. The key is not written to either file. Alternatively, import a previously downloaded Developer API or Google website metadata response:
+
+```sh
+node scripts/refresh-fonts.mjs --input /path/to/google-fonts-response.json
+```
+
+Edit shared URL behavior in `scripts/font-runtime.js`, then refresh to rebuild `fonts.js`. Run `node --test tests/fonts.test.mjs` to check static, variable, italic, duplicate-family, and offline behavior. Font stylesheets are still fetched by the browser from Google; the local fallback supplies metadata, not font binaries.

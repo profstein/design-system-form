@@ -170,6 +170,8 @@ function validateRecord(record, extraColors = additionalColors) {
   for (const key of ['useRadius', 'radiusSmall', 'radiusLarge']) {
     if (!Object.hasOwn(record.fields, key)) record.fields[key] = defaultFields[key];
   }
+  // Earlier backups included a prose-width setting that is no longer generated.
+  delete record.fields.readingWidth;
   for (const key of Object.keys(record.fields).filter((key) => key.startsWith('role-'))) {
     record.fields[key] = numberedChoice(record.fields[key], record.fields);
   }
@@ -209,7 +211,7 @@ function validateDesign(fields) {
   return errors;
 }
 function designValues(fields) {
-  const numbers = ['rootSize', 'wideRootSize', 'minWidth', 'maxWidth', 'typeScale', 'wideTypeScale', 'lineHeight', 'headingLineHeight', 'bodyWeight', 'headingWeight', 'space', 'pageWidth', 'readingWidth', 'gridGap', 'contentPadding', 'wideContentPadding', 'sectionSpacing', 'wideSectionSpacing', 'borderWidth', 'radiusSmall', 'radiusLarge'];
+  const numbers = ['rootSize', 'wideRootSize', 'minWidth', 'maxWidth', 'typeScale', 'wideTypeScale', 'lineHeight', 'headingLineHeight', 'bodyWeight', 'headingWeight', 'space', 'pageWidth', 'gridGap', 'contentPadding', 'wideContentPadding', 'sectionSpacing', 'wideSectionSpacing', 'borderWidth', 'radiusSmall', 'radiusLarge'];
   return { ...fields, useNavigation: true, useButton: true, useCard: true, ...Object.fromEntries(numbers.map((key) => [key, Number(fields[key])])) };
 }
 function typeEndpoints(design, key) {
@@ -241,12 +243,7 @@ function fluidRem(design, narrowPx, widePx) {
   return `clamp(${round(Math.min(q1, q2))}rem, calc(${round(coefficient)}rem ${viewport < 0 ? '-' : '+'} ${round(Math.abs(viewport))}vw), ${round(Math.max(q1, q2))}rem)`;
 }
 function fontUrl(design) {
-  const fonts = new Map();
-  for (const [family, weight] of [[design.bodyFont, design.bodyWeight], [design.headingFont, design.headingWeight]]) {
-    if (!fonts.has(family)) fonts.set(family, new Set());
-    fonts.get(family).add(weight);
-  }
-  return 'https://fonts.googleapis.com/css2?' + [...fonts].map(([family, weights]) => `family=${encodeURIComponent(family).replaceAll('%20', '+')}:wght@${[...weights].sort((a, b) => a - b).join(';')}`).join('&') + '&display=swap';
+  return window.googleFontsUrl([design.bodyFont, design.headingFont]);
 }
 function shadowValue(value) { return value.trim().replace(/^box-shadow\s*:\s*/i, '').replace(/;$/, ''); }
 const shadowPresets = { light: 'rgba(149, 157, 165, 0.2) 0px 8px 24px', medium: 'rgba(0, 0, 0, 0.35) 0px 5px 15px', heavy: 'rgb(38, 57, 77) 0px 20px 30px -10px' };
@@ -287,8 +284,7 @@ ${typeTokens}
   /* Spacing and layout. Rem sizes follow the html base. */
   --space-unit: ${round(design.space / design.rootSize)}rem;
 ${spaceSteps.map((step) => `  --space-${step}: calc(var(--space-unit) * ${step});`).join('\n')}
-  --page-width: ${round(design.pageWidth / design.rootSize)}rem;
-  --reading-width: ${design.readingWidth}ch;
+  --page-width: ${design.pageWidth}px;
   --grid-gap: var(--space-${design.gridGap});
   --content-padding: ${fluidRem(design, design.contentPadding * design.space, design.wideContentPadding * design.space * design.wideRootSize / design.rootSize)};
   --section-spacing: ${fluidRem(design, design.sectionSpacing * design.space, design.wideSectionSpacing * design.space * design.wideRootSize / design.rootSize)};
@@ -302,7 +298,6 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--headings-family); font-weight: var(-
 ${headingTags.map((tag) => `${tag} { font-size: var(--text-size-${stepName(design[tag])}); }`).join('\n')}
 small { font-size: var(--text-size-sm); }
 p, ul, ol { margin-block: 0 var(--space-4); }
-p { max-width: var(--reading-width); }
 a { color: var(--action); text-decoration: underline; text-underline-offset: .18em; }
 a:hover { color: var(--action-hover); }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
@@ -358,16 +353,26 @@ function tokenTree(design, colors, endpoint) {
   put('font/weight/body', 'number', design.bodyWeight, 'Body weight');
   put('font/weight/heading', 'number', design.headingWeight, 'Heading weight');
   dimension('font/root-size', root, `${endpoint} html size`);
+  // Sizes are reusable primitives; element assignments document which primitive to use.
+  // Each size can be used by body text or headings, so calculate both pixel line heights.
+  for (const key of Object.keys(typeSteps)) {
+    const name = stepName(key);
+    const size = typeEndpoints(design, key)[index];
+    dimension(`font/size/${name}`, size, `${endpoint} --text-size-${name}`);
+    dimension(`font/line-height/base/${name}`, size * design.lineHeight, `${endpoint} ${name} font size × base multiplier ${design.lineHeight}`);
+    dimension(`font/line-height/headings/${name}`, size * design.headingLineHeight, `${endpoint} ${name} font size × headings multiplier ${design.headingLineHeight}`);
+  }
   const roles = { body: 'md', small: 'sm', ...Object.fromEntries(headingTags.map((tag) => [tag, design[tag]])) };
   for (const [role, key] of Object.entries(roles)) {
+    const name = stepName(key);
     const size = typeEndpoints(design, key)[index];
-    dimension(`font/size/${role}`, size, `${endpoint} ${role} size`);
-    dimension(`font/leading/${role}`, size * (headingTags.includes(role) ? design.headingLineHeight : design.lineHeight), `${role} line height in pixels`);
+    const lineHeight = size * (headingTags.includes(role) ? design.headingLineHeight : design.lineHeight);
+    put(`font/element/${role}`, 'string', name, `${role} uses --text-size-${name}; bind specimens to that named size and its line height`);
+    // Figma cannot bind a number to text content. Export a readable label for imported settings.
+    put(`font/specimen/${role}`, 'string', `${round(size, 3)}px / ${round(lineHeight, 3)}px line height`, `${endpoint} ${role} pixel font size and line height`);
   }
-  put('font/line-height/base', 'number', design.lineHeight, 'Body multiplier');
-  put('font/line-height/headings', 'number', design.headingLineHeight, 'Heading multiplier');
   for (const step of spaceSteps) dimension(`space/${step}`, design.space * step * multiplier, `${endpoint} spacing`);
-  dimension('layout/page-width', design.pageWidth * multiplier, 'Maximum page width');
+  dimension('layout/page-width', design.pageWidth, 'Maximum site width in pixels (same cap at both endpoints)');
   dimension('layout/grid-gap', design.gridGap * design.space * multiplier, 'Grid gap');
   dimension('layout/content-padding', (wide ? design.wideContentPadding : design.contentPadding) * design.space * multiplier, 'Content padding');
   dimension('layout/section-spacing', (wide ? design.wideSectionSpacing : design.sectionSpacing) * design.space * multiplier, 'Section spacing');
@@ -482,10 +487,8 @@ function saveCookies(fields) {
 function resizePreview() {
   const width = Number($('#preview-width').value);
   const canvas = $('#preview-canvas');
-  const scale = Math.min(1, canvas.clientWidth / width);
   $('#preview').style.width = `${width}px`;
-  $('#preview').style.height = `${canvas.clientHeight / Math.max(.01, scale)}px`;
-  $('#preview').style.transform = `scale(${scale})`;
+  $('#preview').style.height = `${canvas.clientHeight}px`;
   $('#width-value').textContent = `${width}px`;
 }
 function refreshCode() {
@@ -543,7 +546,8 @@ function update() {
     files['tokens.css'] = stylesheet;
     files['Narrow.tokens.json'] = JSON.stringify(tokenTree(design, palette, 'narrow'), null, 2) + '\n';
     files['Wide.tokens.json'] = JSON.stringify(tokenTree(design, palette, 'wide'), null, 2) + '\n';
-    $('#type-values').innerHTML = [['Body', 'md'], ['Small', 'sm'], ...headingTags.map((tag) => [tag, design[tag]])].map(([role, key]) => `<tr><th scope="row">${role}</th>${typeEndpoints(design, key).map((value) => `<td>${round(value, 2)}px</td>`).join('')}</tr>`).join('');
+    $('#scale-values').innerHTML = Object.keys(typeSteps).map((key) => `<tr><th scope="row"><code>--text-size-${stepName(key)}</code></th>${typeEndpoints(design, key).map((value) => `<td>${round(value, 2)}px</td>`).join('')}</tr>`).join('');
+    $('#type-values').innerHTML = [['Body', 'md'], ['Small', 'sm'], ...headingTags.map((tag) => [tag, design[tag]])].map(([role, key]) => `<tr><th scope="row">${role} · ${stepName(key)}</th>${typeEndpoints(design, key).map((value) => `<td>${round(value, 2)}px</td>`).join('')}</tr>`).join('');
     const smallSizes = [...typeEndpoints(design, 'sm'), ...typeEndpoints(design, 'xs')];
     $('#type-warning').textContent = Math.min(...smallSizes) < 12 ? 'Some small-text steps fall below 12px. Review their readability and choose a larger step for important content.' : '';
     $('#spacing-values').innerHTML = spaceSteps.map((step) => `<div><span class="space-bar" style="width:${step * design.space}px"></span><span>space-${step}</span><strong>${step * design.space}px / ${round(step * design.space / design.rootSize, 3)}rem</strong></div>`).join('');
