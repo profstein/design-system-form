@@ -226,6 +226,26 @@ body[data-project="4"] .preview-canvas {
 #spacing-values .space-bar { flex: 0 0 auto; }
 
 .figma-downloads { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.font-picker { position: relative; }
+.font-picker:focus-within { z-index: 3; }
+.font-picker-popup {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 2;
+  margin-top: 4px;
+  border: 1px solid #9caabc;
+  border-radius: 4px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .15);
+}
+.font-picker-popup[hidden] { display: none; }
+.font-picker-popup ul { list-style: none; padding: 0; margin: 0; max-height: 16rem; overflow-y: auto; }
+.font-picker-popup [role="option"] { padding: .55rem .75rem; cursor: pointer; overflow-wrap: anywhere; }
+.font-picker-popup [role="option"]:hover,
+.font-picker-popup [aria-selected="true"] { color: white; background: var(--blue); }
+.font-picker-status { padding: .6rem .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
 body[data-project="4"] .figma-downloads button { margin-top: 0; }
 .additional-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; margin-block: 1rem; }
 .additional-color button { grid-column: 1 / -1; justify-self: start; }

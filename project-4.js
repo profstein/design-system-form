@@ -577,12 +577,13 @@ function downloadFile(name) {
   $('#status').textContent = `${name} downloaded.`;
 }
 function refreshFonts() {
-  $('#font-catalog').innerHTML = window.fontCatalog.map((family) => `<option value="${escapeHtml(family)}">`).join('');
+  for (const picker of fontPickers) picker.refresh();
   update();
 }
 
 // Initialize controls before restoring a saved record so select options can be validated.
 createRoleFields();
+const fontPickers = ['bodyFont', 'headingFont'].map((id) => window.createFontPicker($(`#${id}`)));
 const defaultFields = snapshot();
 try {
   const saved = loadCookies();

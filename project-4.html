@@ -8,12 +8,13 @@
     </title>
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="project-4.css?v=6">
+    <link rel="stylesheet" href="project-4.css?v=7">
     <script src="fonts.js?v=2" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
     <script src="project-4-markdown.js?v=3" defer></script>
-    <script src="project-4.js?v=16" defer></script>
+    <script src="font-picker.js?v=1" defer></script>
+    <script src="project-4.js?v=17" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -130,24 +131,22 @@
             <p class="section-help">
               Set the root size and type scale at two screen widths. The generated CSS uses clamp() between those endpoints.
             </p>
-            <datalist id="font-catalog">
-            </datalist>
             <div class="two-fields">
               <div>
                 <label for="bodyFont">
                   Body font
                 </label>
-                <input id="bodyFont" name="bodyFont" list="font-catalog" value="Source Sans 3" required>
+                <input id="bodyFont" name="bodyFont" aria-describedby="font-search-help" value="Source Sans 3" required>
               </div>
               <div>
                 <label for="headingFont">
                   Heading font
                 </label>
-                <input id="headingFont" name="headingFont" list="font-catalog" value="Playfair Display" required>
+                <input id="headingFont" name="headingFont" aria-describedby="font-search-help" value="Playfair Display" required>
               </div>
             </div>
-            <p class="hint">
-              Search the font catalog. Check your selected weights in Google Fonts and Figma.
+            <p id="font-search-help" class="hint">
+              Type part of a font name to see matching fonts. Choose a suggestion, or use the arrow keys and Enter. Check your selected weights in Google Fonts and Figma.
             </p>
             <div class="two-fields">
               <div>
