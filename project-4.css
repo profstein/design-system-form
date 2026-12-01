@@ -247,9 +247,18 @@ body[data-project="4"] .preview-canvas {
 .font-picker-popup [aria-selected="true"] { color: white; background: var(--blue); }
 .font-picker-status { padding: .6rem .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
 #custom-icon-fields[hidden] { display: none; }
+.preview-notice p { margin: 0 0 .5rem; }
+.preview-notice ul { margin: 0; padding-inline-start: 1.25rem; }
+.preview-notice li, .error-box li { margin-block: .4rem; }
 body[data-project="4"] .figma-downloads button { margin-top: 0; }
-.additional-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; margin-block: 1rem; }
+.additional-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .8rem; margin-block: 1rem; align-items: end; }
+.additional-color > div { min-width: 0; }
+.additional-color input { min-height: 3rem; }
+.additional-color_value input:not([type="color"]) { flex: 1; min-width: 0; }
 .additional-color button { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 550px) {
+  .additional-color { grid-template-columns: minmax(0, 1fr); }
+}
 
 .border-fields:not([hidden]), .radius-fields {
   display: grid;

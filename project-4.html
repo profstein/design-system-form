@@ -8,14 +8,14 @@
     </title>
     <meta name="description" content="Plan responsive typography, numbered color palettes, component styles, and icons. Save and restore your Project 4 design choices.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="project-4.css?v=8">
+    <link rel="stylesheet" href="project-4.css?v=10">
     <script src="fonts.js?v=3" defer>
     </script>
     <script src="vendor/js-yaml.js" defer></script>
-    <script src="project-4-markdown.js?v=4" defer></script>
+    <script src="project-4-markdown.js?v=7" defer></script>
     <script src="vendor/heroicons.js?v=1" defer></script>
     <script src="font-picker.js?v=1" defer></script>
-    <script src="project-4.js?v=18" defer></script>
+    <script src="project-4.js?v=21" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -120,7 +120,7 @@
   <input type="color" id="brandSeed-picker" value="#DBDE2D" aria-label="Brand seed picker">
   <div><label for="brandSeed">Brand</label><input id="brandSeed" name="brandSeed" class="hex" value="#DBDE2D" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="brandSeed-help"><p class="hint" id="brandSeed-help">Optional brand color for a logo, site title, and brand emphasis, if different from other colors.</p></div>
 </div>
-<p class="hint">To aid text contrast, the Greyscale option offers shades from white to black alongside your palette colors.</p><div id="greyscale-shades"></div><h3>Additional colors</h3><p class="hint">Preserve extra colors from your design.md. Use unique CSS names and six-digit hex values.</p><div id="additional-colors"></div><button id="add-color" type="button">Add color</button>
+<p class="hint">To aid text contrast, the Greyscale option offers shades from white to black alongside your palette colors.</p><div id="greyscale-shades"></div><h3>Additional colors</h3><p class="hint">Preserve extra colors from your design.md. Each color needs a unique CSS variable name and a six-digit hex value.</p><p id="additional-color-name-help" class="hint">Give each color a name, such as <code>highlight</code> or <code>brand-blue</code>. Use letters, numbers, and hyphens, starting with a letter, with no spaces. Leave off the <code>--</code>; the form adds it automatically.</p><div id="additional-colors"></div><button id="add-color" type="button">Add color</button>
             <p class="hint">
               A number identifies a shade. Check the contrast of the actual foreground and background you use together.
             </p>
@@ -865,8 +865,8 @@
             <button id="open-preview" type="button">
               Open full-size example
             </button>
-            <p id="preview-notice" class="preview-notice" hidden>
-            </p>
+            <div id="preview-notice" class="preview-notice" role="status" aria-live="polite" hidden>
+            </div>
             <div class="preview-canvas" id="preview-canvas" tabindex="0" role="region" aria-label="Scrollable website preview" aria-describedby="preview-size-hint">
               <iframe id="preview" title="Website examples using your exported CSS" sandbox="allow-same-origin">
               </iframe>
@@ -878,7 +878,7 @@
         <h2>
           Download your design files
         </h2>
-        <div id="errors" class="error-box" role="status" hidden>
+        <div id="errors" class="error-box" hidden>
         </div>
         <p id="warning" class="warning" hidden>
         </p>

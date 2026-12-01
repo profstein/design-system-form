@@ -184,14 +184,24 @@ function readMarkdown(text) {
   validateRecord({ format: 'mmp240-design-form-choices', version: 5, project: 4, fields }, extraColors);
   return { fields, context: { document: { metadata, body }, shades: shadeRecord, additionalColors: extraColors } };
 }
-function validateAdditionalColors(colors) {
-  if (!Array.isArray(colors)) throw new Error('Additional colors must be a list.');
+function additionalColorProblems(colors) {
+  if (!Array.isArray(colors)) return [{ message: 'Additional colors must be a list.' }];
+  const problems = [];
   const names = new Set();
-  for (const color of colors) {
-    if (!color || typeof color.name !== 'string' || !/^[a-z][a-z0-9-]*$/i.test(color.name) || typeof color.value !== 'string' || !/^#[\da-f]{6}$/i.test(color.value)) throw new Error('Each additional color needs a CSS name and a six-digit hex value.');
-    if (names.has(color.name.toLowerCase()) || /^(?:white|black|greyscale-\d+|(?:primary|secondary|action|accent|neutral|brand)-\d+)$/.test(color.name.toLowerCase()) || Object.hasOwn(roleDefinitions, color.name)) throw new Error(`Additional color name ${color.name} is repeated or already used.`);
-    names.add(color.name.toLowerCase());
+  for (const [index, color] of colors.entries()) {
+    const validName = typeof color?.name === 'string' && /^[a-z][a-z0-9-]*$/i.test(color.name);
+    if (!validName) problems.push({ index, key: 'name', message: 'Start the color name with a letter and use only letters, numbers, and hyphens with no spaces.' });
+    if (typeof color?.value !== 'string' || !/^#[\da-f]{6}$/i.test(color.value)) problems.push({ index, key: 'value', message: 'Enter # followed by six hexadecimal digits, for example #1A1C1E.' });
+    if (validName) {
+      if (names.has(color.name.toLowerCase()) || /^(?:white|black|greyscale-\d+|(?:primary|secondary|action|accent|neutral|brand)-\d+)$/.test(color.name.toLowerCase()) || Object.hasOwn(roleDefinitions, color.name)) problems.push({ index, key: 'name', message: `The name “${color.name}” is already used. Choose a different color name.` });
+      names.add(color.name.toLowerCase());
+    }
   }
+  return problems;
+}
+function validateAdditionalColors(colors) {
+  const problems = additionalColorProblems(colors);
+  if (problems.length) throw new Error(problems[0].message);
 }
 function importContext(context) {
   importedDocument = context?.document || null;
@@ -201,10 +211,14 @@ function importContext(context) {
 }
 function savedContext() { return { document: importedDocument, shades: importedShades, additionalColors }; }
 function renderAdditionalColors() {
-  $('#additional-colors').innerHTML = additionalColors.map((color, index) => `<div class="additional-color" data-color-index="${index}"><div><label for="extra-name-${index}">Color name</label><input id="extra-name-${index}" data-color-key="name" value="${escapeHtml(color.name)}"></div><div><label for="extra-value-${index}">Hex value</label><input id="extra-value-${index}" data-color-key="value" value="${escapeHtml(color.value)}" maxlength="7"></div><button type="button" data-remove-color="${index}">Remove color</button></div>`).join('');
+  $('#additional-colors').innerHTML = additionalColors.map((color, index) => {
+    const pickerValue = /^#[\da-f]{6}$/i.test(color.value) ? color.value : '#808080';
+    return `<div class="additional-color" data-color-index="${index}"><div><label for="extra-name-${index}">CSS variable name</label><input id="extra-name-${index}" data-color-key="name" aria-describedby="additional-color-name-help" value="${escapeHtml(color.name)}"></div><div><label for="extra-value-${index}">Hex value</label><div class="additional-color_value color-field"><input type="color" id="extra-value-${index}-picker" data-color-key="value" value="${escapeHtml(pickerValue)}" style="background-color:${escapeHtml(pickerValue)}" aria-label="Additional color ${index + 1} picker"><input id="extra-value-${index}" data-color-key="value" value="${escapeHtml(color.value)}" maxlength="7"></div></div><button type="button" data-remove-color="${index}">Remove color</button></div>`;
+  }).join('');
 }
 function syncAdditionalOptions() {
-  const validColors = additionalColors.filter((color) => /^[a-z][a-z0-9-]*$/i.test(color.name) && /^#[\da-f]{6}$/i.test(color.value));
+  // Keep role assignments while a hex value is temporarily incomplete during editing.
+  const validColors = additionalColors.filter((color) => /^[a-z][a-z0-9-]*$/i.test(color.name));
   for (const role of Object.keys(roleDefinitions)) {
     const select = $(`#role-${role}`);
     const selected = select.value;

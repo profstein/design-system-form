@@ -39,6 +39,7 @@ let files = {};
 let exportValid = true;
 let previewUrl = '';
 let importSequence = 0;
+let validationSignature = '';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -205,20 +206,82 @@ function applyFields(fields) {
     else field.value = fields[field.name];
   }
 }
+function updateAdditionalColor(field) {
+  const row = field.closest('#additional-colors [data-color-index]');
+  const key = field.dataset.colorKey;
+  if (!row || !key) return false;
+  const index = Number(row.dataset.colorIndex);
+  const color = additionalColors[index];
+  const value = field.type === 'color' ? field.value.toUpperCase() : field.value;
+  if (key === 'name' && /^[a-z][a-z0-9-]*$/i.test(value)) {
+    for (const role of Object.keys(roleDefinitions)) {
+      const select = $(`#role-${role}`);
+      if (select.value === color.name) select.selectedOptions[0].value = value;
+    }
+  }
+  color[key] = value;
+  if (key === 'value') {
+    if (field.type === 'color') $(`#extra-value-${index}`).value = value;
+    if (/^#[\da-f]{6}$/i.test(value)) {
+      const picker = $(`#extra-value-${index}-picker`);
+      picker.value = value;
+      picker.style.backgroundColor = value;
+    }
+  }
+  update();
+  saveCookies(snapshot());
+  return true;
+}
 function validateDesign(fields) {
-  const errors = [];
+  const errors = new Map();
+  const add = (fieldId, message, label) => {
+    const field = document.getElementById(fieldId);
+    const section = field?.closest('fieldset')?.querySelector('legend')?.textContent.trim();
+    const endpoint = field?.closest('.endpoint-fields section')?.querySelector('h3')?.textContent.trim();
+    const fieldLabel = label || document.querySelector(`label[for="${fieldId}"]`)?.textContent.trim() || fieldId;
+    errors.set(fieldId, { fieldId, label: [section, endpoint, fieldLabel].filter(Boolean).join(' → '), message });
+    field?.setAttribute('aria-invalid', 'true');
+    field?.setAttribute('aria-errormessage', `preview-error-${fieldId}`);
+  };
+  for (const field of new Set([...$('#choices').elements, ...$('[data-project="4"]').querySelectorAll('[aria-errormessage^="preview-error-"]')])) {
+    field.setAttribute('aria-invalid', 'false');
+    field.removeAttribute('aria-errormessage');
+  }
   for (const field of [...$('#choices').elements].filter((element) => element.name && element.type !== 'checkbox')) {
-    const invalid = !field.checkValidity();
-    field.setAttribute('aria-invalid', String(invalid));
-    if (invalid) errors.push(`Check ${document.querySelector(`label[for="${field.id}"]`)?.textContent || field.name}.`);
+    if (field.checkValidity()) continue;
+    const validity = field.validity;
+    if (field.classList.contains('hex')) add(field.id, 'Enter # followed by six hexadecimal digits, for example #1A1C1E.', `${familyNames[field.name.replace('Seed', '')]} seed color`);
+    else if (validity.valueMissing) add(field.id, 'Enter a value.');
+    else if (validity.badInput) add(field.id, 'Enter a valid number.');
+    else if (validity.typeMismatch && field.type === 'url') add(field.id, 'Enter a complete URL, for example https://example.com/icons.');
+    else if (validity.rangeUnderflow) add(field.id, `Enter a value of at least ${field.min}.`);
+    else if (validity.rangeOverflow) add(field.id, `Enter a value no greater than ${field.max}.`);
+    else if (validity.stepMismatch) add(field.id, `Enter a value in steps of ${field.step}.`);
+    else add(field.id, field.validationMessage || 'Check this value.');
   }
   for (const name of ['bodyFont', 'headingFont']) {
-    if (!window.fontCatalog.includes(fields[name])) errors.push(`Choose a catalog font for ${name === 'bodyFont' ? 'body text' : 'headings'}.`);
+    if (!window.fontCatalog.includes(fields[name])) add(name, 'Type part of a font name, then choose a matching font from the suggestions.');
   }
-  if (Number(fields.maxWidth) <= Number(fields.minWidth)) errors.push('Wide screen width must be greater than narrow screen width.');
-  if (fields.useShadow && !CSS.supports('box-shadow', shadowValue(fields.shadowValue))) errors.push('Enter a valid CSS box-shadow value.');
-  try { validateAdditionalColors(additionalColors); } catch (error) { errors.push(error.message); }
-  return errors;
+  if (Number(fields.maxWidth) <= Number(fields.minWidth)) add('reset-design', 'In design.md, set maxWidth greater than minWidth, or use Reset to restore the defaults.', 'Typography screen width endpoints');
+  if (fields.useShadow && !CSS.supports('box-shadow', shadowValue(fields.shadowValue))) add('shadowValue', 'Enter a valid box-shadow value, for example 0px 8px 24px rgba(149, 157, 165, 0.2).');
+  for (const problem of additionalColorProblems(additionalColors)) {
+    const id = problem.index === undefined ? 'additional-colors' : `extra-${problem.key}-${problem.index}`;
+    add(id, problem.message, `Additional color ${problem.index === undefined ? '' : problem.index + 1} ${problem.key === 'name' ? 'CSS variable name' : 'hex value'}`.trim());
+  }
+  return [...errors.values()];
+}
+function renderValidationErrors(errors) {
+  $('#errors').hidden = errors.length === 0;
+  $('#preview-notice').hidden = errors.length === 0;
+  // A field's blur/change event can run between pointer-down and click on an error link.
+  // Preserve unchanged links so that the user's click (and keyboard focus) is not lost.
+  const signature = JSON.stringify([errors, Boolean($('#preview').srcdoc)]);
+  if (signature === validationSignature) return;
+  validationSignature = signature;
+  const list = (prefix) => `<ul>${errors.map((error) => `<li id="${prefix}-error-${escapeHtml(error.fieldId)}"><a href="#${escapeHtml(error.fieldId)}" data-error-field="${escapeHtml(error.fieldId)}">${escapeHtml(error.label)}</a>: ${escapeHtml(error.message)}</li>`).join('')}</ul>`;
+  $('#errors').innerHTML = errors.length ? `<strong>Fix these fields before exporting design files</strong>${list('export')}` : '';
+  const message = $('#preview').srcdoc ? 'The preview shows the last valid design.' : 'The preview will appear after these errors are fixed.';
+  $('#preview-notice').innerHTML = errors.length ? `<p>${message} Fix the following fields to update it:</p>${list('preview')}` : '';
 }
 function designValues(fields) {
   const numbers = ['rootSize', 'wideRootSize', 'minWidth', 'maxWidth', 'typeScale', 'wideTypeScale', 'lineHeight', 'headingLineHeight', 'bodyWeight', 'headingWeight', 'space', 'pageWidth', 'gridGap', 'contentPadding', 'wideContentPadding', 'sectionSpacing', 'wideSectionSpacing', 'borderWidth', 'radiusSmall', 'radiusLarge'];
@@ -531,6 +594,10 @@ function renderDepth(fields) {
 }
 function update() {
   const fields = snapshot();
+  // Hidden custom-library fields must not block validation of a built-in library.
+  $('#icon-details').hidden = fields.iconLibrary === 'none';
+  $('#custom-icon-fields').hidden = fields.iconLibrary !== 'other';
+  for (const id of ['iconName', 'iconUrl']) $(`#${id}`).disabled = fields.iconLibrary !== 'other';
   for (const family of Object.keys(familyNames)) {
     const hex = fields[family + 'Seed'];
     if (/^#[\da-f]{6}$/i.test(hex)) {
@@ -546,14 +613,8 @@ function update() {
   renderDepth(fields);
   const errors = validateDesign(fields);
   exportValid = errors.length === 0;
-  $('#errors').hidden = exportValid;
-  $('#errors').innerHTML = errors.length ? `<strong>Check these choices before exporting design files</strong><ul>${errors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')}</ul>` : '';
-  $('#preview-notice').hidden = exportValid;
-  $('#preview-notice').textContent = errors.length ? 'The preview shows the last valid design. Correct the fields listed in the exports section.' : '';
+  renderValidationErrors(errors);
   $$('[data-download], #open-preview').forEach((button) => { button.disabled = !exportValid && button.dataset.download !== 'design.md'; });
-  $('#icon-details').hidden = fields.iconLibrary === 'none';
-  $('#custom-icon-fields').hidden = fields.iconLibrary !== 'other';
-  for (const id of ['iconName', 'iconUrl']) $(`#${id}`).disabled = fields.iconLibrary !== 'other';
   const iconLibrary = { lucide: ['Lucide', 'https://lucide.dev'], heroicons: ['Heroicons', 'https://heroicons.com'] }[fields.iconLibrary];
   $('#icon-library-link').hidden = !iconLibrary;
   $('#icon-library-link').innerHTML = iconLibrary ? `<a href="${iconLibrary[1]}">${iconLibrary[0]} website</a>` : '';
@@ -623,21 +684,22 @@ try {
 refreshFonts();
 window.addEventListener('fontcatalogready', refreshFonts);
 $('#choices').addEventListener('submit', (event) => event.preventDefault());
+for (const summary of [$('#preview-notice'), $('#errors')]) summary.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-error-field]');
+  if (!link) return;
+  const field = document.getElementById(link.dataset.errorField);
+  if (!field) return;
+  event.preventDefault();
+  for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === 'DETAILS') parent.open = true;
+  }
+  if (!field.matches('input, select, textarea, button, [tabindex]')) field.setAttribute('tabindex', '-1');
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'center' });
+});
 $('#choices').addEventListener('input', (event) => {
   const field = event.target;
-  if (field.closest('#additional-colors')) {
-    const color = additionalColors[Number(field.closest('[data-color-index]').dataset.colorIndex)];
-    if (field.dataset.colorKey === 'name' && /^[a-z][a-z0-9-]*$/i.test(field.value)) {
-      for (const role of Object.keys(roleDefinitions)) {
-        const select = $(`#role-${role}`);
-        if (select.value === color.name) select.selectedOptions[0].value = field.value;
-      }
-    }
-    color[field.dataset.colorKey] = field.value;
-    update();
-    saveCookies(snapshot());
-    return;
-  }
+  if (updateAdditionalColor(field)) return;
   if (field.type === 'color') {
     $(`#${field.id.replace('-picker', '')}`).value = field.value.toUpperCase();
     update();
@@ -652,6 +714,7 @@ $('#choices').addEventListener('input', (event) => {
   saveCookies(snapshot());
 });
 $('#choices').addEventListener('change', (event) => {
+  if (updateAdditionalColor(event.target)) return;
   if (event.target.name === 'shadowPreset' && event.target.value !== 'custom') $('#shadowValue').value = shadowPresets[event.target.value];
   if (event.target.type === 'color') {
     const field = $(`#${event.target.id.replace('-picker', '')}`);
