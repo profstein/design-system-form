@@ -105,3 +105,9 @@ node scripts/refresh-fonts.mjs --input /path/to/google-fonts-response.json
 ```
 
 Edit shared URL behavior in `scripts/font-runtime.js`, then refresh to rebuild `fonts.js`. Run `node --test tests/fonts.test.mjs` to check static, variable, italic, duplicate-family, and offline behavior. Font stylesheets are still fetched by the browser from Google; the local fallback supplies metadata, not font binaries.
+
+## Project 4 Figma drop shadow export
+
+Both mode files include `effect/shadow-position-x`, `shadow-position-y`, `shadow-blur`, `shadow-spread` (pixel dimensions), `shadow-alpha` (0–100 percentage), and `shadow-color` (sRGB with alpha) to match the starter file’s Custom effect. The full CSS remains in `effect/box-shadow`, `tokens.css`, and the Markdown front matter. Presets populate Custom with their current values; the separate Light/Medium/Heavy Figma styles remain fixed.
+
+The browser resolves the first CSS shadow at each endpoint, including em/rem, calc(), named/HSL/modern colors, and variables defined in the generated CSS. Multiple shadows export only the first; inset is approximated as an outer drop shadow because Custom is a drop-shadow style. Conversion limits are recorded in token descriptions. Disabled shadows, `none`, and unresolved variables export zero geometry and transparent color. Relative lengths use the corresponding endpoint’s root size and viewport width; viewport-height units use an 800px reference viewport. Wide-gamut colors are converted to sRGB. Custom properties that are defined only in the student's own stylesheet cannot be resolved by the form.

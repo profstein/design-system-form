@@ -402,6 +402,76 @@ function contrastChecks(design, colors) {
     return { label, ratio, target, pass: target === 4.5 ? ratio > target : ratio >= target };
   });
 }
+// Let the browser resolve CSS colors, relative lengths, calc(), and token references.
+// This isolated document uses the exported CSS at the selected endpoint, not the form's styles.
+let shadowTokenFrame;
+function figmaShadow(design, colors, endpoint) {
+  const empty = { x: 0, y: 0, blur: 0, spread: 0, alpha: 0, hex: '#000000', components: [0, 0, 0], note: 'No shadow' };
+  if (!design.useShadow || shadowValue(design.shadowValue).toLowerCase() === 'none') return empty;
+  if (!shadowTokenFrame) {
+    shadowTokenFrame = document.createElement('iframe');
+    shadowTokenFrame.title = 'Shadow token calculation';
+    shadowTokenFrame.setAttribute('aria-hidden', 'true');
+    shadowTokenFrame.tabIndex = -1;
+    shadowTokenFrame.style.cssText = 'position:absolute;left:-100000px;top:0;height:800px;border:0;visibility:hidden;pointer-events:none';
+    document.body.append(shadowTokenFrame);
+    const doc = shadowTokenFrame.contentDocument;
+    doc.head.append(doc.createElement('style'));
+    const probe = doc.createElement('div');
+    probe.className = 'card';
+    doc.body.append(probe);
+  }
+  const wide = endpoint === 'wide';
+  shadowTokenFrame.style.width = (wide ? design.maxWidth : design.minWidth) + 'px';
+  const doc = shadowTokenFrame.contentDocument;
+  doc.querySelector('style').textContent = css(design, colors).replace(/^@import[^\n]*\n/, '') +
+    `\nhtml { font-size: ${wide ? design.wideRootSize : design.rootSize}px !important; }`;
+  const probe = doc.querySelector('.card');
+  probe.style.boxShadow = shadowValue(design.shadowValue);
+  const resolved = shadowTokenFrame.contentWindow.getComputedStyle(probe).boxShadow;
+  if (resolved === 'none') return { ...empty, note: 'Shadow resolves to none (including unresolved CSS variables)' };
+  // Commas inside rgb()/color() are part of the color, not shadow separators.
+  const layers = cssShadowParts(resolved, ',');
+  const parts = cssShadowParts(layers[0], ' ');
+  const lengths = parts.filter((part) => /^-?(?:\d*\.)?\d+(?:e[+-]?\d+)?px$/i.test(part)).map(parseFloat);
+  const color = parts.find((part) => part !== 'inset' && !/^-?(?:\d*\.)?\d+(?:e[+-]?\d+)?px$/i.test(part));
+  if (lengths.length < 2 || !color) return { ...empty, note: 'Shadow could not be represented as a Figma drop shadow' };
+  // Canvas normalizes named, HSL, hex, wide-gamut, and modern CSS colors to sRGB.
+  const canvas = doc.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.fillStyle = color;
+  // Draw opaque to avoid premultiplied-alpha rounding changing RGB channels.
+  const opaque = `color(from ${color} srgb r g b / 1)`;
+  const opaqueSupported = CSS.supports('color', opaque);
+  if (opaqueSupported) context.fillStyle = opaque;
+  context.fillRect(0, 0, 1, 1);
+  const rgba = context.getImageData(0, 0, 1, 1).data;
+  // Read alpha from the computed color when possible, avoiding 8-bit canvas rounding.
+  const alphaMatch = color.match(/\/\s*([\d.]+)(%)?\s*\)$/) || color.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)(%)?\s*\)$/i);
+  const alpha = alphaMatch ? Math.min(1, Math.max(0, Number(alphaMatch[1]) / (alphaMatch[2] ? 100 : 1))) : (opaqueSupported ? 1 : rgba[3] / 255);
+  const rgbMatch = color.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]|\))/i);
+  const channels = rgbMatch ? rgbMatch.slice(1, 4).map((v) => Math.round(Number(v))) : [...rgba].slice(0, 3);
+  const note = ['First CSS shadow', ...(layers.length > 1 ? ['additional shadows omitted'] : []), ...(parts.includes('inset') ? ['inset approximated as an outer drop shadow'] : [])].join('; ');
+  return { x: lengths[0], y: lengths[1], blur: lengths[2] || 0, spread: lengths[3] || 0, alpha, hex: '#' + channels.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(), components: channels.map((v) => v / 255), note };
+}
+function cssShadowParts(value, separator) {
+  const result = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index++) {
+    if (value[index] === '(') depth++;
+    else if (value[index] === ')') depth--;
+    else if (!depth && (separator === ' ' ? /\s/.test(value[index]) : value[index] === separator)) {
+      const part = value.slice(start, index).trim();
+      if (part) result.push(part);
+      start = index + 1;
+    }
+  }
+  const part = value.slice(start).trim();
+  if (part) result.push(part);
+  return result;
+}
 function tokenTree(design, colors, endpoint) {
   const result = {};
   function put(path, type, value, description) {
@@ -452,8 +522,16 @@ function tokenTree(design, colors, endpoint) {
   dimension('effect/radius-small', design.useRadius ? design.radiusSmall : 0, 'Small border radius');
   dimension('effect/radius-large', design.useRadius ? design.radiusLarge : 0, 'Large border radius');
   dimension('effect/border-width', design.useBorder ? design.borderWidth : 0, 'Border thickness');
+  colorToken('effect/border-color', resolveRole('card-border', design, colors), 'Border color selected in the form');
   put('effect/border-style', 'string', design.borderStyle, 'Border style');
   put('effect/box-shadow', 'string', design.useShadow ? shadowValue(design.shadowValue) : 'none', 'CSS box-shadow');
+  const shadow = figmaShadow(design, colors, endpoint);
+  dimension('effect/shadow-position-x', shadow.x, shadow.note + '; horizontal offset');
+  dimension('effect/shadow-position-y', shadow.y, shadow.note + '; vertical offset');
+  dimension('effect/shadow-blur', shadow.blur, shadow.note + '; blur radius');
+  dimension('effect/shadow-spread', shadow.spread, shadow.note + '; spread radius');
+  put('effect/shadow-alpha', 'number', round(shadow.alpha * 100, 4), shadow.note + '; opacity percentage (0–100)');
+  put('effect/shadow-color', 'color', { colorSpace: 'srgb', components: shadow.components, alpha: shadow.alpha, hex: shadow.hex }, shadow.note + '; sRGB color including opacity');
   return result;
 }
 function specimen(design, stylesheet, state = 'default') {
