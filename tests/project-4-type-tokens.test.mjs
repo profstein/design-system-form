@@ -74,3 +74,22 @@ test('site width is one pixel cap independent of the root size, with no blanket 
   assert(!css.includes('--reading-width'));
   assert(!/\np \{ max-width:/.test(css));
 });
+
+test('Figma omits additional palette colors while keeping their assigned role values and CSS tokens', () => {
+  const original = design['role-card-border'];
+  design['role-card-border'] = 'sage-dark';
+  try {
+    for (const endpoint of ['narrow', 'wide']) {
+      runtime.endpoint = endpoint;
+      const result = vm.runInContext("tokenTree(design, { 'greyscale-900': '#000000', sage: '#AFC6B5', 'sage-dark': '#65806D', 'golden-ochre': '#C89B4A' }, endpoint)", runtime);
+      assert.equal(result.palette.sage, undefined);
+      assert.equal(result.palette['sage-dark'], undefined);
+      assert.equal(result.palette.golden, undefined);
+      assert.equal(result.palette['golden-ochre'], undefined);
+      assert.equal(result.palette.greyscale['900'].$value.hex, '#000000');
+      assert.equal(result.effect['border-color'].$value.hex, '#65806D');
+      assert.equal(result.color.component['card-border'].$value.hex, '#65806D');
+    }
+    assert.match(vm.runInContext("css(design, { 'sage-dark': '#65806D' })", runtime), /--sage-dark: #65806D;/);
+  } finally { design['role-card-border'] = original; }
+});

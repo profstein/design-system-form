@@ -35,7 +35,7 @@ const assert = require('node:assert/strict');
         const card = frame.contentDocument.querySelector('.card');
         return card && frame.contentWindow.getComputedStyle(card).backgroundColor === 'rgb(18, 52, 86)';
       });
-      const token = await page.evaluate(() => JSON.parse(files['Wide.tokens.json']).palette.sage.$value.hex);
+      const token = await page.evaluate(() => JSON.parse(files['Wide.tokens.json']).color.component['card-background'].$value.hex);
       assert.equal(token, '#123456');
       await choose('#fedcba', 'change');
       assert.equal(await text.inputValue(), '#FEDCBA');

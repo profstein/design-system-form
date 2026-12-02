@@ -15,7 +15,7 @@
     <script src="project-4-markdown.js?v=8" defer></script>
     <script src="vendor/heroicons.js?v=1" defer></script>
     <script src="font-picker.js?v=1" defer></script>
-    <script src="project-4.js?v=24" defer></script>
+    <script src="project-4.js?v=26" defer></script>
   </head>
   <body data-project="4">
     <a class="skip-link" href="#choices">
@@ -121,7 +121,7 @@
   <input type="color" id="brandSeed-picker" value="#DBDE2D" aria-label="Brand seed picker">
   <div><label for="brandSeed">Brand</label><input id="brandSeed" name="brandSeed" class="hex" value="#DBDE2D" pattern="#[0-9a-fA-F]{6}" maxlength="7" required aria-describedby="brandSeed-help"><p class="hint" id="brandSeed-help">Optional brand color for a logo, site title, and brand emphasis, if different from other colors.</p></div>
 </div>
-<p class="hint">To aid text contrast, the Greyscale option offers shades from white to black alongside your palette colors.</p><div id="greyscale-shades"></div><h3>Additional colors</h3><p class="hint">Preserve extra colors from your design.md. Each color needs a unique CSS variable name and a six-digit hex value.</p><p id="additional-color-name-help" class="hint">Give each color a name, such as <code>highlight</code> or <code>brand-blue</code>. Use letters, numbers, and hyphens, starting with a letter, with no spaces. Leave off the <code>--</code>; the form adds it automatically.</p><div id="additional-colors"></div><button id="add-color" type="button">Add color</button>
+<p class="hint">To aid text contrast, the Greyscale option offers shades from white to black alongside your palette colors.</p><div id="greyscale-shades"></div><h3>Additional colors</h3><p class="hint">Preserve extra colors from your design.md. Each color needs a unique CSS variable name and a six-digit hex value. Additional colors are saved in design.md and tokens.css; they are not exported as palette variables for Figma.</p><p id="additional-color-name-help" class="hint">Give each color a name, such as <code>highlight</code> or <code>brand-blue</code>. Use letters, numbers, and hyphens, starting with a letter, with no spaces. Leave off the <code>--</code>; the form adds it automatically.</p><div id="additional-colors"></div><button id="add-color" type="button">Add color</button>
             <p class="hint">
               A number identifies a shade. Check the contrast of the actual foreground and background you use together.
             </p>
@@ -922,6 +922,7 @@
             <span class="file-tag">Narrow.tokens.json + Wide.tokens.json</span>
             <h3>Figma variables</h3>
             <p>Download both files to update the Narrow and Wide modes in the provided Figma file.</p>
+            <p class="hint">Additional colors are included in design.md and tokens.css, but are not exported as Figma palette variables. If you assign an additional color to an existing role, such as a button background, that role still receives the selected color.</p>
             <p id="figma-starter-link" class="hint">Figma starter file with mapped example layouts — link coming soon.</p>
             <div class="figma-downloads">
               <button data-download="Narrow.tokens.json" type="button">Download Narrow mode variables</button>

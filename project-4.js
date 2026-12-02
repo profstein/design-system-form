@@ -487,7 +487,10 @@ function tokenTree(design, colors, endpoint) {
   const root = wide ? design.wideRootSize : design.rootSize;
   const index = wide ? 1 : 0;
   const multiplier = root / design.rootSize;
-  for (const [name, hex] of Object.entries(colors)) colorToken(`palette/${name.replace('-', '/')}`, hex, name);
+  for (const [name, hex] of Object.entries(colors)) {
+    const numberedPalette = /^(?:greyscale|primary|secondary|action|accent|neutral|brand)-[1-9]00$/.test(name);
+    if (numberedPalette) colorToken(`palette/${name.replace('-', '/')}`, hex, name);
+  }
   const existingPaths = { 'primary-text': 'text/default', 'primary-background': 'background/default', 'alternate-text': 'text/alternate', 'alternate-background': 'background/alternate', action: 'action/primary', 'action-hover': 'action/hover', 'button-text': 'text/button', 'alternate-action': 'action/alternate', 'alternate-action-hover': 'action/alternate-hover' };
   for (const role of Object.keys(roleDefinitions)) colorToken(`color/${existingPaths[role] || 'component/' + role}`, resolveRole(role, design, colors), role);
   colorToken('color/component/card-heading', resolveRole('card-text', design, colors), 'Card heading follows card text');
